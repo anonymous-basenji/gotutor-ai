@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch --env-file=../.env index.ts",
     "start": "tsx --env-file=../.env index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +28,7 @@
     "@types/pdf-parse": "^1.1.5",
     "ts-node": "^10.9.2",
     "tsx": "^4.22.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
   }
 }
