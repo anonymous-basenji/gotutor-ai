@@ -134,18 +134,7 @@ export class ConversationService {
     }
 
     async updateConversationTitle(requesterId: string, conversationId: number | string, title: string) {
-        const conversation = await this.conversationRepo.findById(conversationId);
-        if (!conversation) {
-            throw new NotFoundError('Conversation not found');
-        }
-
-        if (conversation.student_id !== requesterId) {
-            const isSupervisor = await this.membershipRepo.isSupervisor(requesterId, conversation.class_id);
-            if (!isSupervisor) {
-                throw new ForbiddenError('Access denied: You cannot update this conversation');
-            }
-        }
-
+        await this.getConversationDetail(requesterId, conversationId);
         return await this.conversationRepo.updateTitle(conversationId, title);
     }
 
@@ -177,6 +166,11 @@ export class ConversationService {
             const isSupervisor = await this.membershipRepo.isSupervisor(requesterId, conversation.class_id);
             if (!isSupervisor) {
                 throw new ForbiddenError('Access denied: You do not have access to this conversation');
+            }
+
+            const ownerIsSupervisor = await this.membershipRepo.isSupervisor(conversation.student_id, conversation.class_id);
+            if (ownerIsSupervisor) {
+                throw new ForbiddenError('Access denied: Supervisors cannot view conversations of other supervisors');
             }
         }
 

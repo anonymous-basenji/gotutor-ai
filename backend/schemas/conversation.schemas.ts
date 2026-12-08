@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { classIdSchema } from './class.schemas';
 
 export const createConversationSchema = z.object({
-    class_id: z.coerce.string().min(1, 'class_id is required'),
+    class_id: classIdSchema,
     student_id: z.string().optional(),
     title: z.string().optional(),
 });

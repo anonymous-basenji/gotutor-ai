@@ -38,12 +38,7 @@ export class ClassController {
     removeUser = async (req: Request, res: Response): Promise<void> => {
         const data = removeUserSchema.parse(req.body);
 
-        const result = await this.classService.removeUser(
-            req.userId,
-            data.user_id,
-            data.class_id,
-            data.role,
-        );
+        const result = await this.classService.removeUser(req.userId, data.user_id, data.class_id);
         res.status(200).json(result);
     };
 

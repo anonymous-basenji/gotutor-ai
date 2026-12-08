@@ -16,6 +16,11 @@ export class ClassService {
     ) {}
 
     async createClass(userId: string, name: string) {
+        const user = await this.userRepo.findById(userId);
+        if (!user?.date_of_birth || calculateAge(new Date(user.date_of_birth)) < 18) {
+            throw new ForbiddenError('You must be 18 or older to create a class');
+        }
+
         const classData = await this.classRepo.create(name);
         const createdClass = Array.isArray(classData) ? classData[0] : classData;
         if (createdClass?.class_id) {
@@ -110,7 +115,18 @@ export class ClassService {
         };
     }
 
-    async removeUser(requesterId: string, targetUserId: string, classId: string, role: string) {
+    async removeUser(requesterId: string, targetUserId: string, classId: string) {
+        const isSupervisor = await this.membershipRepo.isSupervisor(requesterId, classId);
+        if (!isSupervisor) {
+            throw new ForbiddenError('Access denied: Only supervisors can remove users from a class');
+        }
+
+        // Use the target's stored role, never a role supplied by the client.
+        const role = await this.membershipRepo.getMemberRole(targetUserId, classId);
+        if (!role) {
+            throw new NotFoundError('User is not a member of this class');
+        }
+
         if (role === 'supervisor') {
             if (requesterId !== targetUserId) {
                 throw new ForbiddenError('Access denied: Only a supervisor can remove themselves from a class');
@@ -120,18 +136,13 @@ export class ClassService {
             if (supervisorCount <= 1) {
                 throw new ForbiddenError('Cannot leave class: A class must have at least one supervisor');
             }
-        } else {
-            const isSupervisor = await this.membershipRepo.isSupervisor(requesterId, classId);
-            if (!isSupervisor) {
-                throw new ForbiddenError('Access denied: Only supervisors can remove students');
-            }
+        }
 
-            const conversations = await this.conversationRepo.findByStudentAndClass(targetUserId, classId);
-            const convIds = conversations?.map(c => c.conversation_id) || [];
-            if (convIds.length > 0) {
-                await this.messageRepo.deleteByConversationIds(convIds);
-                await this.conversationRepo.deleteByIds(convIds);
-            }
+        const conversations = await this.conversationRepo.findByStudentAndClass(targetUserId, classId);
+        const convIds = conversations?.map(c => c.conversation_id) || [];
+        if (convIds.length > 0) {
+            await this.messageRepo.deleteByConversationIds(convIds);
+            await this.conversationRepo.deleteByIds(convIds);
         }
 
         await this.membershipRepo.removeMember(targetUserId, classId, role);
