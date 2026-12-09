@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { supabase } from '../db';
-import { UnauthorizedError } from '../errors/AppError';
+import { AppError, UnauthorizedError } from '../errors/AppError';
 
 declare global {
     namespace Express {
@@ -14,26 +15,31 @@ declare global {
 export const requireAuth = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith('Bearer')) {
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice('Bearer '.length).trim() : '';
+    if (!token) {
         throw new UnauthorizedError('No token provided');
     }
 
-    const token = authHeader.split('Bearer ')[1];
-
+    // Supabase returns network and 5xx failures as an AuthRetryableFetchError rather than throwing.
+    // Those mean the auth service is down, not that the token is bad, so they must not become a 401.
+    let result;
     try {
-        const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-
-        if (authError || !user) {
-            throw new UnauthorizedError('Invalid or expired token');
-        }
-
-        req.userId = user.id;
-        req.userEmail = user.email ?? '';
-        next();
+        result = await supabase.auth.getUser(token);
     } catch (e) {
-        if (e instanceof UnauthorizedError) {
-            throw e;
-        }
-        throw new UnauthorizedError('Invalid token');
+        console.error('Supabase auth request failed:', e);
+        throw new AppError('Authentication service unavailable', 503);
     }
+
+    const { data: { user }, error: authError } = result;
+    if (isAuthRetryableFetchError(authError)) {
+        console.error('Supabase auth request failed:', authError);
+        throw new AppError('Authentication service unavailable', 503);
+    }
+    if (authError || !user) {
+        throw new UnauthorizedError('Invalid or expired token');
+    }
+
+    req.userId = user.id;
+    req.userEmail = user.email ?? '';
+    next();
 };

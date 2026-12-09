@@ -33,7 +33,7 @@ const messageRepo = new MessageRepository(supabase);
 // Services
 const authService = new AuthService(userRepo, supabase);
 const classService = new ClassService(classRepo, membershipRepo, userRepo, conversationRepo, messageRepo);
-const conversationService = new ConversationService(conversationRepo, membershipRepo);
+const conversationService = new ConversationService(conversationRepo, membershipRepo, messageRepo);
 
 // Controllers
 const authController = new AuthController(authService);
@@ -42,8 +42,17 @@ const conversationController = new ConversationController(conversationService);
 
 // Express App
 export const app = express();
+const allowedOrigins = ['http://localhost:5173'];
+
 app.use(cors({
-    origin: process.env.VITE_FRONTEND_URL,
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    credentials: true,
 }));
 app.use(express.json());
 

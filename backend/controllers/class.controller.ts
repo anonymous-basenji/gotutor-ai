@@ -3,7 +3,6 @@ import { ClassService } from '../services/class.service';
 import { BadRequestError } from '../errors/AppError';
 import {
     createClassSchema,
-    addUserToClassSchema,
     addUserByEmailSchema,
     removeUserSchema,
     deleteClassSchema,
@@ -15,7 +14,7 @@ export class ClassController {
 
     createClass = async (req: Request, res: Response): Promise<void> => {
         const { name } = createClassSchema.parse(req.body);
-        const result = await this.classService.createClass(name);
+        const result = await this.classService.createClass(req.userId, name);
         res.status(201).json(result);
     };
 
@@ -30,12 +29,6 @@ export class ClassController {
         res.status(200).json(result);
     };
 
-    addUserToClass = async (req: Request, res: Response): Promise<void> => {
-        const { class_id, role } = addUserToClassSchema.parse(req.body);
-        const result = await this.classService.addSelfToClass(req.userId, class_id, role);
-        res.status(201).json(result);
-    };
-
     addUserByEmail = async (req: Request, res: Response): Promise<void> => {
         const { class_id, email, role } = addUserByEmailSchema.parse(req.body);
         const result = await this.classService.addUserByEmail(req.userId, class_id, email, role);
@@ -45,17 +38,7 @@ export class ClassController {
     removeUser = async (req: Request, res: Response): Promise<void> => {
         const data = removeUserSchema.parse(req.body);
 
-        const targetUserId = data.user_id || data.target_user_id || data.student_id;
-        if (!targetUserId) {
-            throw new BadRequestError('class_id and user_id are required');
-        }
-
-        const result = await this.classService.removeUser(
-            req.userId,
-            targetUserId,
-            data.class_id,
-            data.role,
-        );
+        const result = await this.classService.removeUser(req.userId, data.user_id, data.class_id);
         res.status(200).json(result);
     };
 
