@@ -307,8 +307,8 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
                     
                     {conversations.map(cnv => {
                         const isOwner = cnv.student_id === currUserId;
-                        const targetIsSupervisor = selectedMember && selectedMember.role === 'supervisor';
-                        const canDelete = isOwner || (isSupervisor && selectedMember && !targetIsSupervisor);
+                        const targetIsSupervisor = supervisors.some(s => s.user_id === selectedMember?.user_id);
+                        const canDelete = isOwner || (isSupervisor && selectedMember !== null && !targetIsSupervisor);
 
                         return (
                             <ConversationCard 

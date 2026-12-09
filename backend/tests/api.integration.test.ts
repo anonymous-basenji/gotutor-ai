@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach, type Mock } from 'vitest';
 import type { Server } from 'http';
 import type { AddressInfo } from 'net';
 
@@ -213,7 +213,7 @@ const outsider = { id: 'out-1', email: 'other@school.test', token: 'token-out', 
 const realFetch = globalThis.fetch;
 let baseUrl: string;
 let server: Server;
-let openRouter: ReturnType<typeof vi.fn>;
+let openRouter: Mock<(url: string, init: RequestInit) => Promise<Response>>;
 
 const api = (token: string | null, method: string, path: string, body?: unknown) =>
     realFetch(`${baseUrl}${path}`, {
@@ -340,7 +340,7 @@ describe('main journey: sign in, join a class, chat with the tutor', () => {
         ]);
 
         // The model got the system prompt first and the student's message last.
-        const modelRequest = JSON.parse(openRouter.mock.calls[0][1].body);
+        const modelRequest = JSON.parse(openRouter.mock.calls[0][1].body as string);
         expect(modelRequest.messages[0].role).toBe('system');
         expect(modelRequest.messages.at(-1)).toEqual({ role: 'user', content: 'How do I solve 2x + 3 = 7?' });
 
