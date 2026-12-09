@@ -294,7 +294,7 @@ export class ConversationService {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                model: process.env.OPENROUTER_MODEL || 'openai/gpt-5.6-luna',
+                model: process.env.OPENROUTER_MODEL || 'openai/gpt-6-luna',
                 session_id: `conv_${conversationId}`,
                 messages,
                 max_tokens: maxTokens,
@@ -499,7 +499,7 @@ export class ConversationService {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    model: process.env.OPENROUTER_MODEL || 'openai/gpt-5.6-luna',
+                    model: process.env.OPENROUTER_MODEL || 'openai/gpt-6-luna',
                     messages: [
                         {
                             role: 'system',
