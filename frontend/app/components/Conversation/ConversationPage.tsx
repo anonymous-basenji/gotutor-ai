@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useOutletContext } from 'react-router';
 import { supabase } from '../../lib/SupabaseClient';
-import UserBadge from '../UserBadge/UserBadge';
+import type { AppLayoutContext } from '../../routes/app-layout';
 import ChatBubble from './ChatBubble';
 import './ConversationPage.css';
 
@@ -32,6 +32,7 @@ function ConversationPage({ conversationId }: ConversationPageProps) {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
     const navigate = useNavigate();
+    const { refreshSidebar } = useOutletContext<AppLayoutContext>();
 
     const handleStopStreaming = () => {
         if (abortControllerRef.current) {
@@ -59,7 +60,6 @@ function ConversationPage({ conversationId }: ConversationPageProps) {
                 if (data) {
                     if (data.title) {
                         setConversationTitle(data.title);
-                        document.title = `${data.title} - GoTutor.ai`;
                     }
                     if (data.student_id && currentUserId) {
                         setIsReadOnly(data.student_id !== currentUserId);
@@ -122,6 +122,11 @@ function ConversationPage({ conversationId }: ConversationPageProps) {
         fetchConversationDetail();
         fetchMessages();
     }, [conversationId]);
+
+    // An effect, so a reply still streaming after the user switches chats can't rename the new tab.
+    useEffect(() => {
+        document.title = `${conversationTitle} - GoTutor.ai`;
+    }, [conversationTitle]);
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -256,7 +261,7 @@ function ConversationPage({ conversationId }: ConversationPageProps) {
                         const json = JSON.parse(jsonStr);
                         if (json.title) {
                             setConversationTitle(json.title);
-                            document.title = `${json.title} - GoTutor.ai`;
+                            refreshSidebar();
                         }
                         if (json.text) {
                             const chunkText = json.text;
@@ -306,7 +311,6 @@ function ConversationPage({ conversationId }: ConversationPageProps) {
                     </button>
                     <span className='conversation-title'>{conversationTitle}</span>
                 </div>
-                <UserBadge />
             </div>
 
             <div className='conversation-main-content'>

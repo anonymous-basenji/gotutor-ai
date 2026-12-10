@@ -24,7 +24,13 @@ export const meta: MetaFunction = () => [
   { name: "description", content: "View your GoTutor.ai class details, members, and conversations." },
 ];
 
-export default function ClassPage() {
+// The key gives each class a fresh page, so a slow response for one class can't show up on another.
+export default function ClassRoute() {
+    const { classId } = useParams<{ classId: string }>();
+    return <ClassPage key={classId} />;
+}
+
+function ClassPage() {
     const [clsData, setClsData] = useState<ClassData | null>(null);
     const { classId } = useParams<{ classId: string }>();
     const userCtx = useContext(UserContext);
@@ -49,7 +55,6 @@ export default function ClassPage() {
             if (response.ok) {
                 const data: ClassData = await response.json();
                 setClsData(data);
-                document.title = `${data.name} - GoTutor.ai`;
             }
         } catch (error) {
             console.error('Failed to fetch class data', error);
@@ -61,6 +66,12 @@ export default function ClassPage() {
             getClassData();
         }
     }, [user, classId, getClassData]);
+
+    useEffect(() => {
+        if (clsData) {
+            document.title = `${clsData.name} - GoTutor.ai`;
+        }
+    }, [clsData]);
 
     if (userCtx?.loading) {
         return <div className="loading-screen">Loading class...</div>;

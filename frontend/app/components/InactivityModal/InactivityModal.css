@@ -4,8 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.65);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -14,15 +13,14 @@
 }
 
 .inactivity-modal-card {
-  background: #1e1e24;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 32px;
   max-width: 440px;
   width: 90%;
   text-align: center;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 107, 107, 0.2);
-  color: #f1f1f1;
+  color: var(--ink);
 }
 
 .inactivity-modal-icon {
@@ -34,22 +32,21 @@
   margin: 0 0 12px 0;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .inactivity-modal-card p {
   margin: 0 0 24px 0;
   font-size: 1rem;
   line-height: 1.5;
-  color: #cccccc;
+  color: var(--mute);
 }
 
 .inactivity-timer-display {
   display: inline-block;
-  background: rgba(255, 107, 107, 0.15);
-  border: 1px solid rgba(255, 107, 107, 0.4);
-  color: #ff6b6b;
-  font-family: 'Orbitron', monospace, sans-serif;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--danger-text);
   font-size: 2rem;
   font-weight: 700;
   padding: 10px 24px;
@@ -65,7 +62,7 @@
 }
 
 .inactivity-btn-primary {
-  background: linear-gradient(135deg, #646cff 0%, #535bf2 100%);
+  background: var(--accent);
   color: #ffffff;
   border: none;
   padding: 12px 24px;
@@ -78,14 +75,12 @@
 }
 
 .inactivity-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(100, 108, 255, 0.4);
 }
 
 .inactivity-btn-secondary {
   background: transparent;
-  color: #aaaaaa;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--mute);
+  border: 1px solid var(--line);
   padding: 12px 20px;
   font-size: 1rem;
   font-weight: 500;
@@ -95,17 +90,15 @@
 }
 
 .inactivity-btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: var(--hover);
+  color: var(--ink);
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.95);
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }

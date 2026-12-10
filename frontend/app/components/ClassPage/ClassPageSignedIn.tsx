@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import type { ClassData, ClassMember } from "../../routes/class.$classId";
 import { supabase } from '../../lib/SupabaseClient';
-import { useNavigate } from 'react-router';
-import UserBadge from '../../components/UserBadge/UserBadge';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router';
+import type { AppLayoutContext } from '../../routes/app-layout';
 import ConversationCard from './ConversationCard';
 import AddStudentForm from './AddStudentForm';
 import './ClassPage.css'
@@ -23,8 +23,12 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
     const [isEditingClassName, setIsEditingClassName] = useState<boolean>(false);
     const [newClassName, setNewClassName] = useState<string>('');
     const navigate = useNavigate();
+    const { refreshSidebar } = useOutletContext<AppLayoutContext>();
+    // The student a supervisor is viewing, kept in the URL so the sidebar shows the same one.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const studentId = searchParams.get('student');
 
-    const fetchConversations = async (studentId?: string) => {
+    const fetchConversations = async (signal: AbortSignal, studentId?: string) => {
         if (!clsData) return;
         const { data: { session } } = await supabase.auth.getSession();
         const token = session?.access_token;
@@ -36,6 +40,7 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
         try {
             const response = await fetch(url, {
                 method: 'GET',
+                signal,
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
@@ -54,34 +59,39 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
                 console.error('Failed to fetch conversations:', response.status);
             }
         } catch (e) {
+            if (signal.aborted) return;
             console.error('Error fetching conversations:', e);
         }
     };
 
     useEffect(() => {
         if (!clsData) return;
+        // Cancels the request when the class or student changes, so old chats can't replace new ones.
+        const controller = new AbortController();
+        setConversations([]);
         setSupervisors(clsData.supervisors);
         setStudents(clsData.students);
 
         if (!isSupervisor) {
             setSelectedMember(null);
-            fetchConversations();
+            fetchConversations(controller.signal);
         } else {
-            const selfMember = clsData.supervisors.find(s => s.user_id === currUserId);
-            if (selfMember) {
-                setSelectedMember(selfMember);
-                fetchConversations(selfMember.user_id);
+            const member = clsData.students.find(s => s.user_id === studentId)
+                ?? clsData.supervisors.find(s => s.user_id === currUserId);
+            if (member) {
+                setSelectedMember(member);
+                fetchConversations(controller.signal, member.user_id);
             } else {
                 setSelectedMember(null);
-                setConversations([]);
             }
         }
-    }, [clsData, isSupervisor, currUserId]);
+
+        return () => controller.abort();
+    }, [clsData, isSupervisor, currUserId, studentId]);
 
     const handleMemberClick = (member: ClassMember) => {
         if (!isSupervisor) return;
-        setSelectedMember(member);
-        fetchConversations(member.user_id);
+        setSearchParams(member.user_id === currUserId ? {} : { student: member.user_id });
     };
 
     const handleRemoveClick = async (e: React.MouseEvent, student: ClassMember) => {
@@ -101,8 +111,7 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
 
                 if (response.ok) {
                     if (selectedMember?.user_id === student.user_id) {
-                        setSelectedMember(null);
-                        setConversations([]);
+                        setSearchParams({});
                     }
                     if (onRefresh) onRefresh();
                 } else {
@@ -130,6 +139,7 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
                 });
 
                 if (response.ok) {
+                    refreshSidebar();
                     navigate('/user-dashboard');
                 } else {
                     const errData = await response.json().catch(() => null);
@@ -143,7 +153,7 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
 
     const handleRenameClass = async(newClass: string) => {
         if(!currUserId || !clsData || !newClass.trim()) return;
-        if(window.confirm(`Are you sure you want to rename this class to "${newClass.trim()}"?`)) {
+        if(window.confirm(`Are you sure you want to rename this class from ${clsData.name} to "${newClass.trim()}"?`)) {
             const { data: { session } } = await supabase.auth.getSession();
             const token = session?.access_token;
             try {
@@ -159,6 +169,7 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
                 if(response.ok) {
                     window.alert(`Class successfully renamed to "${newClass.trim()}".`);
                     setIsEditingClassName(false);
+                    refreshSidebar();
                     if (onRefresh) onRefresh();
                 } else {
                     const errData = await response.json().catch(() => null);
@@ -189,6 +200,7 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
 
             if (response.ok) {
                 setConversations(prev => prev.filter(c => c.conversation_id !== conversationId));
+                refreshSidebar();
             } else {
                 const errData = await response.json().catch(() => ({}));
                 window.alert(errData.error || 'Failed to delete conversation.');
@@ -233,7 +245,6 @@ function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefr
 
     return(
         <div className='class-page'>
-            <UserBadge />
             <div className='class-page-header'>
                 {!isEditingClassName ? (
                     <div className='class-title-container'>

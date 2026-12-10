@@ -1,18 +1,11 @@
-* {
-    box-sizing: border-box;
-}
-
 .home-page {
     display: flex;
     flex-direction: column;
-    width: 100%;
     min-height: 100vh;
-    overflow-y: auto;
     overflow-x: hidden;
     margin: 0;
     padding: 0;
-    background: linear-gradient(45deg, rgb(12, 0, 146), rgb(110, 0, 161));
-    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
 
     .main-content {
         display: flex;
@@ -23,7 +16,6 @@
     }
 
     .title {
-        font-family: 'Orbitron', sans-serif;
         margin: 15px;
     }
 
@@ -35,12 +27,11 @@
     }
 
     .catchphrase {
-        font-family: 'Orbitron', sans-serif;
     }
 
     .sign-in-btn {
-        background-color: rgb(31, 0, 204);
-        color: white;
+        background: var(--accent);
+        color: #ffffff;
         text-decoration: none;
         border-radius: 8px;
         border: 1px solid transparent;
@@ -54,12 +45,12 @@
     }
 
     .sign-in-btn:hover {
-        border-color: #646cff;
-        background-color: rgb(24, 0, 161);
+        border-color: var(--edge);
+        background: var(--accent-hover);
     }
 
     .create-acc-btn {
-        background-color: #607D8B;
+        background: var(--card);
     }
 
     @media (max-width: 768px) {

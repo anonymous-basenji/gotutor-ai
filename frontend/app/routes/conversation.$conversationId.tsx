@@ -29,6 +29,6 @@ export default function ConversationRoute() {
     }
 
     return (
-        <ConversationPage conversationId={conversationId} />
+        <ConversationPage key={conversationId} conversationId={conversationId} />
     );
 }

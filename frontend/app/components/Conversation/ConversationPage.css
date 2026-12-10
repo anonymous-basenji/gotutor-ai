@@ -1,14 +1,11 @@
 .conversation-page {
-    background: linear-gradient(45deg, rgb(0, 147, 161), rgb(12, 0, 146));
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    position: relative;
+    background: var(--bg);
+    height: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    color: white;
+    color: var(--ink);
 }
 
 .conversation-top-bar {
@@ -17,9 +14,8 @@
     align-items: center !important;
     justify-content: space-between !important;
     padding: 0.8rem 2rem;
-    background: rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
     z-index: 10;
 }
 
@@ -43,9 +39,9 @@
 .chat-back-btn {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: white;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
     padding: 0.4rem 0.9rem;
     border-radius: 8px;
     font-size: 0.9rem;
@@ -58,8 +54,7 @@
 }
 
 .chat-back-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
-    transform: translateX(-2px);
+    background: var(--hover);
 }
 
 .conversation-title {
@@ -67,7 +62,7 @@
     font-weight: 700 !important;
     margin: 0 !important;
     padding: 0 !important;
-    color: #ffffff !important;
+    color: var(--ink) !important;
     display: inline-block !important;
     line-height: 1.2 !important;
     text-align: left !important;
@@ -92,9 +87,9 @@
     flex: 1;
     overflow-y: auto;
     padding: 1rem;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--card);
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--line);
     margin-bottom: 1rem;
     display: flex;
     flex-direction: column;
@@ -103,7 +98,7 @@
 .no-messages-notice {
     margin: auto;
     text-align: center;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--mute);
     font-size: 1.1rem;
 }
 
@@ -118,10 +113,10 @@
     align-items: center;
     justify-content: center;
     padding: 0.7rem 0.9rem;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 10px;
-    color: white;
+    color: var(--ink);
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -129,17 +124,19 @@
 .attachment-icon {
     width: 20px;
     height: 20px;
+}
+
+:root[data-theme='dark'] :is(.attachment-icon, .attachment-icon-small) {
     filter: invert(1);
 }
 
 .attachment-icon-small {
     width: 16px;
     height: 16px;
-    filter: invert(1);
 }
 
 .attachment-btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--hover);
 }
 
 .attachment-btn:disabled {
@@ -152,11 +149,11 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.4rem 0.8rem;
-    background: rgba(0, 180, 219, 0.25);
-    border: 1px solid rgba(0, 180, 219, 0.5);
+    background: var(--hover);
+    border: 1px solid var(--line);
     border-radius: 8px;
     margin-bottom: 0.6rem;
-    color: #e0f7fa;
+    color: var(--ink);
     font-size: 0.88rem;
     align-self: flex-start;
 }
@@ -164,7 +161,7 @@
 .remove-file-btn {
     background: none;
     border: none;
-    color: #ff6b6b;
+    color: var(--danger-text);
     font-weight: bold;
     cursor: pointer;
     font-size: 0.9rem;
@@ -172,25 +169,25 @@
 }
 
 .remove-file-btn:hover {
-    color: #ff3333;
+    color: var(--danger-text);
 }
 
 .chat-input {
+    min-width: 0;
     flex: 1;
     padding: 0.85rem 1.2rem;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(0, 0, 0, 0.3);
-    color: white;
+    border: 1px solid var(--edge);
+    background: var(--card);
+    color: var(--ink);
     font-size: 1rem;
     outline: none;
     transition: all 0.2s ease;
 }
 
 .chat-input:focus {
-    border-color: rgba(255, 255, 255, 0.6);
-    background: rgba(0, 0, 0, 0.45);
-    box-shadow: 0 0 10px rgba(0, 180, 219, 0.3);
+    border-color: var(--accent-text);
+    background: var(--card);
 }
 
 .chat-input:disabled {
@@ -202,29 +199,24 @@
     padding: 0.85rem 1.8rem;
     font-size: 1rem;
     font-weight: 600;
-    color: white;
-    background: linear-gradient(135deg, #00b4db, #0083b0);
+    color: #ffffff;
+    background: var(--accent);
     border: none;
     border-radius: 10px;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 131, 176, 0.4);
 }
 
 .submit-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(0, 180, 219, 0.6);
 }
 
 .submit-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    box-shadow: none;
 }
 
 .submit-btn.stop-btn {
-    background: linear-gradient(135deg, #e53e3e, #c53030);
-    box-shadow: 0 4px 12px rgba(229, 62, 62, 0.4);
+    background: var(--danger);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -232,13 +224,12 @@
 }
 
 .submit-btn.stop-btn:hover {
-    background: linear-gradient(135deg, #f56565, #e53e3e);
-    box-shadow: 0 6px 16px rgba(229, 62, 62, 0.6);
+    background: var(--danger);
 }
 
 .disclaimer {
     text-align: center;
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--mute);
     font-size: 0.85rem;
     padding-bottom: 0.5rem;
 }
@@ -248,9 +239,9 @@
 }
 
 .error-banner {
-    background: rgba(255, 74, 74, 0.25);
-    border: 1px solid rgba(255, 74, 74, 0.5);
-    color: #ff8888;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--danger-text);
     padding: 0.6rem 1rem;
     border-radius: 8px;
     margin-bottom: 0.8rem;
@@ -259,9 +250,9 @@
 }
 
 .read-only-banner {
-    background: rgba(255, 193, 7, 0.18);
-    border: 1px solid rgba(255, 193, 7, 0.4);
-    color: #ffe082;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
     padding: 0.65rem 1rem;
     border-radius: 8px;
     margin-bottom: 0.8rem;

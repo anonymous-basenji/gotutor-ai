@@ -1,9 +1,10 @@
 import { useState, useContext, useEffect } from 'react';
+import { useOutletContext } from 'react-router';
 import { type User } from '@supabase/supabase-js';
 import { supabase } from '../../lib/SupabaseClient';
 import { UserContext } from '../../lib/UserProvider';
 import ClassCard from './ClassCard';
-import UserBadge from '../UserBadge/UserBadge';
+import type { AppLayoutContext } from '../../routes/app-layout';
 import CreateClassCard from './CreateClassCard';
 import './UserDashboard.css';
 
@@ -17,6 +18,7 @@ interface ClassVisual {
 function UserDashboardSignedIn({ user }: { user: User }) {
     const [classes, setClasses] = useState<ClassVisual[]>([]);
     const userCtx = useContext(UserContext);
+    const { refreshSidebar } = useOutletContext<AppLayoutContext>();
     const name = user.user_metadata?.full_name || user.email || "User";
 
     const handleCreateClass = async (className: string) => {
@@ -44,6 +46,7 @@ function UserDashboardSignedIn({ user }: { user: User }) {
 
         if (response.ok) {
             await fetchClasses();
+            refreshSidebar();
         }        
     };
 
@@ -103,8 +106,6 @@ function UserDashboardSignedIn({ user }: { user: User }) {
 
     return (
         <div className='user-dashboard'>
-            <UserBadge />
-            
             <h1>Welcome, {name}</h1>
             <h2>Your classes:</h2>
             <div className='classes-display-container'>
@@ -115,7 +116,10 @@ function UserDashboardSignedIn({ user }: { user: User }) {
                         classTitle={cls.name} 
                         supervisorName={cls.supervisor}
                         isSupervisor={cls.role === 'supervisor'}
-                        onDeleteRefresh={fetchClasses}
+                        onDeleteRefresh={() => {
+                            fetchClasses();
+                            refreshSidebar();
+                        }}
                     />
                 ))}
                 {userCtx?.isAdult && (

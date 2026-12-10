@@ -5,7 +5,7 @@
     }
 
     .date-input {
-        background-color: rgb(43, 44, 49);
+        background: var(--card);
         border: none;
         border-radius: 10px;
         height: 30px;
@@ -13,7 +13,8 @@
     }
 
     .submit-btn {
-        background-color: rgb(31, 0, 204);
+        background: var(--accent);
+        color: #ffffff;
         margin: 10px;
         height: 40px;
         border-radius: 10px;
