@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 const STORAGE_KEY = 'gotutor_last_activity';
-const DEFAULT_IDLE_TIMEOUT_MS = 30 * 60 * 1000;      // 30 minutes total
+const DEFAULT_IDLE_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours total
 const DEFAULT_WARNING_THRESHOLD_MS = 5 * 60 * 1000;   // 5 minutes warning window
 
 interface UseIdleTimerOptions {
