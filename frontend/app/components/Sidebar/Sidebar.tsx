@@ -214,7 +214,7 @@ function Sidebar({ user, version }: { user: User; version: number }) {
                 {classes?.length === 0 && <p>No classes yet.</p>}
                 {isAdult && (newClassName === null ? (
                     <button type='button' className='sidebar-item sidebar-new-class' onClick={() => setNewClassName('')}>
-                        New class
+                        + New class
                     </button>
                 ) : (
                     <form className='sidebar-class-form' onSubmit={handleNewClass}>
