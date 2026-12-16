@@ -1,273 +1,296 @@
 .conversation-page {
-    position: relative;
-    background: var(--bg);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    color: var(--ink);
+    text-align: left;
 }
 
-.conversation-top-bar {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 0.8rem 2rem;
+.conversation-label {
+    display: block;
+    font: 500 12px/1.4 var(--font-mono);
+    color: var(--mute);
+}
+
+/* Header strip: a title block of labeled cells divided by hairlines. */
+.conversation-header {
+    display: flex;
     background: var(--card);
     border-bottom: 1px solid var(--line);
-    z-index: 10;
 }
 
-.conversation-top-bar .user-badge {
-    position: relative !important;
-    top: auto !important;
-    right: auto !important;
-    margin: 0 !important;
-    z-index: 1;
+.conversation-header-cell {
+    flex-shrink: 0;
+    max-width: 240px;
+    padding: 15px 28px 16px;
+    border-left: 1px solid var(--line);
 }
 
-.top-bar-left {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 1.2rem !important;
+.conversation-header-title {
     flex: 1;
     min-width: 0;
+    max-width: none;
+    padding-left: 36px;
+    border-left: 0;
 }
 
-.chat-back-btn {
-    flex-shrink: 0 !important;
-    white-space: nowrap !important;
-    background: var(--card);
-    border: 1px solid var(--line);
-    color: var(--ink);
-    padding: 0.4rem 0.9rem;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.chat-back-btn:hover {
-    background: var(--hover);
-}
-
-.conversation-title {
-    font-size: 1.3rem !important;
-    font-weight: 700 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    color: var(--ink) !important;
-    display: inline-block !important;
-    line-height: 1.2 !important;
-    text-align: left !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-}
-
-.conversation-main-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    width: 90%;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 1rem 1rem;
-    box-sizing: border-box;
+.conversation-header h1 {
+    margin: 0;
     overflow: hidden;
-}
-
-.chat-history {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1rem;
-    background: var(--card);
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-}
-
-.no-messages-notice {
-    margin: auto;
-    text-align: center;
-    color: var(--mute);
-    font-size: 1.1rem;
-}
-
-.submit-form {
-    display: flex;
-    gap: 0.8rem;
-    margin-bottom: 0.8rem;
-}
-
-.attachment-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.7rem 0.9rem;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    color: var(--ink);
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.attachment-icon {
-    width: 20px;
-    height: 20px;
-}
-
-:root[data-theme='dark'] :is(.attachment-icon, .attachment-icon-small) {
-    filter: invert(1);
-}
-
-.attachment-icon-small {
-    width: 16px;
-    height: 16px;
-}
-
-.attachment-btn:hover:not(:disabled) {
-    background: var(--hover);
-}
-
-.attachment-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.file-preview-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.4rem 0.8rem;
-    background: var(--hover);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    margin-bottom: 0.6rem;
-    color: var(--ink);
-    font-size: 0.88rem;
-    align-self: flex-start;
-}
-
-.remove-file-btn {
-    background: none;
-    border: none;
-    color: var(--danger-text);
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 0.9rem;
-    padding: 0 2px;
-}
-
-.remove-file-btn:hover {
-    color: var(--danger-text);
-}
-
-.chat-input {
-    min-width: 0;
-    flex: 1;
-    padding: 0.85rem 1.2rem;
-    border-radius: 10px;
-    border: 1px solid var(--edge);
-    background: var(--card);
-    color: var(--ink);
-    font-size: 1rem;
-    outline: none;
-    transition: all 0.2s ease;
-}
-
-.chat-input:focus {
-    border-color: var(--accent-text);
-    background: var(--card);
-}
-
-.chat-input:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.submit-btn {
-    padding: 0.85rem 1.8rem;
-    font-size: 1rem;
+    font-size: 21px;
     font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-header b,
+.readers-button {
+    display: block;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.readers-button {
+    max-width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    text-decoration: underline dotted var(--edge);
+    text-underline-offset: 0.25em;
+}
+
+.readers-popover {
+    position: fixed;
+    inset: 64px 24px auto auto;
+    min-width: 200px;
+    margin: 0;
+    padding: 14px 18px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgb(20 18 30 / 0.12);
+}
+
+.readers-popover ul {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+}
+
+/* Messages */
+.conversation-scroll {
+    overflow-y: auto;
+    padding: 40px 36px 24px;
+}
+
+.conversation-column {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.conversation-empty {
+    max-width: 44ch;
+    margin: 12vh auto 0;
+    color: var(--mute);
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* Composer */
+.conversation-bottom {
+    padding: 0 36px 20px;
+}
+
+.composer {
+    padding: 14px 14px 12px 18px;
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    transition: border-color 0.15s;
+}
+
+.composer:focus-within {
+    border-color: var(--accent);
+}
+
+.composer textarea {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    max-height: 200px;
+    padding: 0;
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    outline: 0;
+    resize: none;
+    field-sizing: content;
+}
+
+.composer textarea::placeholder {
+    color: var(--mute);
+    opacity: 1;
+}
+
+.composer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.composer-attach {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: -12px;
+    padding: 8px 12px;
+    font-size: 15px;
+    background: none;
+    border: 0;
+}
+
+/* The SVG is a mask, so the icon takes the text color in both themes. */
+.composer-attach::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    mask: url('/attachment-svgrepo-com.svg') center / contain no-repeat;
+}
+
+.composer-send,
+.composer-stop {
+    padding: 9px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 0;
+}
+
+.composer-send {
     color: #ffffff;
     background: var(--accent);
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all 0.2s ease;
 }
 
-.submit-btn:hover:not(:disabled) {
+.composer-send:hover:not(:disabled) {
+    background: var(--accent-hover);
 }
 
-.submit-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+.composer-stop {
+    background: var(--hover);
 }
 
-.submit-btn.stop-btn {
-    background: var(--danger);
-    display: inline-flex;
+.composer-file {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 10px -6px;
+    padding: 4px 4px 4px 10px;
+    font-size: 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
 }
 
-.submit-btn.stop-btn:hover {
-    background: var(--danger);
-}
-
-.disclaimer {
-    text-align: center;
+.composer-file-type,
+.chat-attachment-type {
+    flex-shrink: 0;
+    font: 500 12px/1 var(--font-mono);
     color: var(--mute);
-    font-size: 0.85rem;
-    padding-bottom: 0.5rem;
+    text-transform: uppercase;
 }
 
-.disclaimer p {
+.composer-file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.composer-file button {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    font-size: 13px;
+    color: var(--mute);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+}
+
+.conversation-note,
+.conversation-read-only,
+.conversation-error {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--mute);
+    text-align: center;
+}
+
+.conversation-read-only {
     margin: 0;
-}
-
-.error-banner {
-    background: var(--card);
-    border: 1px solid var(--line);
-    color: var(--danger-text);
-    padding: 0.6rem 1rem;
-    border-radius: 8px;
-    margin-bottom: 0.8rem;
-    font-size: 0.9rem;
-    text-align: center;
-}
-
-.read-only-banner {
-    background: var(--card);
-    border: 1px solid var(--line);
+    padding: 14px 18px;
+    font-size: 15px;
     color: var(--ink);
-    padding: 0.65rem 1rem;
-    border-radius: 8px;
-    margin-bottom: 0.8rem;
-    font-size: 0.9rem;
-    text-align: center;
-    font-weight: 500;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.conversation-error {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--danger-text);
 }
 
 @media (max-width: 768px) {
-    .conversation-main-content {
-        width: 95%;
-        padding: 1rem 0.5rem;
+    .conversation-header {
+        flex-wrap: wrap;
     }
-    
-    .conversation-top-bar {
-        padding: 0.8rem 1rem;
+
+    .conversation-header-cell {
+        flex: 1 1 auto;
+        max-width: none;
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+    }
+
+    .conversation-header-title {
+        flex-basis: 100%;
+        padding: 12px 16px;
+        border-top: 0;
+    }
+
+    .conversation-header-title .conversation-label {
+        display: none;
+    }
+
+    .conversation-header h1 {
+        font-size: 18px;
+    }
+
+    .conversation-header-cell:nth-child(2) {
+        border-left: 0;
+    }
+
+    .readers-popover {
+        inset: 120px 16px auto auto;
+    }
+
+    .conversation-scroll {
+        padding: 24px 16px 16px;
+    }
+
+    .conversation-bottom {
+        padding: 0 12px 12px;
     }
 }
