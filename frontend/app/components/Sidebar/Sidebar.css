@@ -105,6 +105,52 @@
     background: var(--accent);
 }
 
+/* A conversation link with its delete button laid over the right end. */
+.sidebar-conversation {
+    position: relative;
+    display: grid;
+}
+
+.sidebar-conversation .sidebar-item {
+    padding-right: 36px;
+}
+
+.sidebar-delete {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    color: var(--rail-mute);
+    background: none;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.sidebar-conversation:hover .sidebar-delete,
+.sidebar-delete:focus-visible,
+.sidebar-conversation:has([aria-current]) .sidebar-delete {
+    opacity: 1;
+}
+
+.sidebar-delete:hover {
+    color: #ff9aa3;
+    background: rgb(0 0 0 / 0.25);
+}
+
+/* Touch screens have no hover, so the button is always shown there. */
+@media (hover: none) {
+    .sidebar-delete {
+        opacity: 1;
+    }
+}
+
 .sidebar-new-class {
     color: var(--rail-mute);
 }

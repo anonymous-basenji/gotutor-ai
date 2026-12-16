@@ -129,6 +129,23 @@ function Sidebar({ user, version }: { user: User; version: number }) {
         }
     };
 
+    const handleDeleteConversation = async (conversation: Conversation, shown: ClassView) => {
+        const title = conversation.title || 'New Conversation';
+        if (!window.confirm(`Delete "${title}"? Its messages will be permanently deleted.`)) return;
+        try {
+            await api(`/conversations/${conversation.conversation_id}`, { method: 'DELETE' });
+            setView({ ...shown, items: shown.items.filter(c => c.conversation_id !== conversation.conversation_id) });
+            setError('');
+            if (conversation.conversation_id === conversationId) {
+                const student = shown.studentId === user.id ? '' : `?student=${shown.studentId}`;
+                navigate(`/class/${shown.classId}${student}`);
+            }
+        } catch (e) {
+            console.error(e);
+            setError((e as Error).message);
+        }
+    };
+
     const handleNewClass = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsCreating(true);
@@ -261,9 +278,22 @@ function Sidebar({ user, version }: { user: User; version: number }) {
                             {viewedStudent ? `${viewedStudent.name}'s conversations` : isSupervisor ? 'Your conversations' : 'Conversations'}
                         </h2>
                         {visibleView.items.map(c => (
-                            <NavLink key={c.conversation_id} to={`/conversation/${c.conversation_id}`} className='sidebar-item'>
-                                {c.title || 'New Conversation'}
-                            </NavLink>
+                            <div key={c.conversation_id} className='sidebar-conversation'>
+                                <NavLink to={`/conversation/${c.conversation_id}`} className='sidebar-item'>
+                                    {c.title || 'New Conversation'}
+                                </NavLink>
+                                <button
+                                    type='button'
+                                    className='sidebar-delete'
+                                    aria-label={`Delete ${c.title || 'New Conversation'}`}
+                                    title='Delete conversation'
+                                    onClick={() => handleDeleteConversation(c, visibleView)}
+                                >
+                                    <svg viewBox='0 0 16 16' width='14' height='14' aria-hidden='true'>
+                                        <path d='M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5' fill='none' stroke='currentColor' strokeWidth='1.3' strokeLinecap='round' strokeLinejoin='round' />
+                                    </svg>
+                                </button>
+                            </div>
                         ))}
                         {visibleView.items.length === 0 && <p>No conversations yet.</p>}
                     </nav>
