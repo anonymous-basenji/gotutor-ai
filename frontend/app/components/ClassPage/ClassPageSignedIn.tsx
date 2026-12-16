@@ -98,6 +98,7 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
 
     const handleRename = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!window.confirm(`Are you sure you want to rename this class from "${clsData.name}" to "${newName.trim()}"?`)) return;
         try {
             await api('/classes/rename-class', {
                 method: 'POST',
