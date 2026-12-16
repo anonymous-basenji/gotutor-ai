@@ -73,6 +73,14 @@ function Roster({ members, currUserId, action }: {
     );
 }
 
+const TABS = [
+    { id: 'students', label: 'Students' },
+    { id: 'supervisors', label: 'Supervisors' },
+    { id: 'settings', label: 'Settings' },
+] as const;
+
+type Tab = typeof TABS[number]['id'];
+
 function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRefresh }: {
     clsData: ClassData;
     /** Set when reloading the class failed, so what's shown may be out of date. */
@@ -87,6 +95,7 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
     const [isRenaming, setIsRenaming] = useState(false);
     const [newName, setNewName] = useState('');
     const [error, setError] = useState('');
+    const [tab, setTab] = useState<Tab>('students');
 
     // You first, then everyone else by name.
     const byYouThenName = (a: ClassMember, b: ClassMember) =>
@@ -162,6 +171,21 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
         }
     };
 
+    // Arrow keys, Home and End move between tabs, as in the standard tabs pattern.
+    const handleTabKey = (e: React.KeyboardEvent) => {
+        const index = TABS.findIndex(t => t.id === tab);
+        const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: TABS.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        const target = TABS[(next + TABS.length) % TABS.length].id;
+        setTab(target);
+        document.getElementById(`class-tab-${target}`)?.focus();
+    };
+
+    // Your name as the class roster has it, so it matches what other members see.
+    const yourName = [...supervisors, ...students].find(m => m.user_id === currUserId)?.name;
+    const counts: Record<Tab, number | null> = { students: students.length, supervisors: supervisors.length, settings: null };
+
     return (
         <div className='class-page'>
             <header className='class-header'>
@@ -181,7 +205,7 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
                         </form>
                     ) : (
                         <div className='class-title-row'>
-                            <h1>{clsData.name}</h1>
+                            <h2>{clsData.name}</h2>
                             {isSupervisor && (
                                 <button
                                     type='button'
@@ -208,60 +232,93 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
             </header>
 
             <div className='class-body'>
+                {yourName && <h2>Welcome to your class, {yourName}</h2>}
                 {(error || loadError) && <p className='class-error' role='alert'>{error || loadError}</p>}
 
                 {isSupervisor ? (
                     <>
-                        <section className='class-section' aria-labelledby='class-students'>
-                            <h2 id='class-students'>Students</h2>
-                            <p className='class-hint'>
-                                Students chat with the tutor in this class. Pick one in the sidebar to read their conversations.
-                            </p>
-                            <AddMemberForm classId={clsData.class_id} role='student' onAdded={handleChanged} />
-                            {students.length > 0 ? (
-                                <Roster
-                                    members={students}
-                                    currUserId={currUserId}
-                                    action={student => (
-                                        <button type='button' className='class-quiet class-danger' onClick={() => handleRemove(student)}>
-                                            Remove
-                                        </button>
-                                    )}
-                                />
-                            ) : (
-                                <p className='class-empty'>No students yet. Add one by the email they signed up with.</p>
-                            )}
-                        </section>
+                        <div className='class-tabs' role='tablist' aria-label='Manage class' onKeyDown={handleTabKey}>
+                            {TABS.map(t => (
+                                <button
+                                    key={t.id}
+                                    type='button'
+                                    role='tab'
+                                    id={`class-tab-${t.id}`}
+                                    aria-controls={`class-panel-${t.id}`}
+                                    aria-selected={tab === t.id}
+                                    tabIndex={tab === t.id ? 0 : -1}
+                                    onClick={() => setTab(t.id)}
+                                >
+                                    {t.label}
+                                    {counts[t.id] !== null && <span className='class-tab-count'>{counts[t.id]}</span>}
+                                </button>
+                            ))}
+                        </div>
 
-                        <section className='class-section' aria-labelledby='class-supervisors'>
-                            <h2 id='class-supervisors'>Supervisors</h2>
-                            <p className='class-hint'>
-                                Supervisors manage the class and can read every student's conversations. They must be 18 or older.
-                            </p>
-                            <AddMemberForm classId={clsData.class_id} role='supervisor' onAdded={handleChanged} />
-                            <Roster
-                                members={supervisors}
-                                currUserId={currUserId}
-                                action={member => member.user_id === currUserId && supervisors.length > 1 && (
-                                    <button type='button' className='class-quiet class-danger' onClick={handleLeave}>
-                                        Leave class
-                                    </button>
-                                )}
-                            />
-                        </section>
-
-                        <section className='class-section' aria-labelledby='class-delete'>
-                            <h2 id='class-delete'>Delete class</h2>
-                            {supervisors.length > 1 ? (
-                                <p className='class-hint'>
-                                    Only a class's sole supervisor can delete it. The other supervisors need to leave first.
-                                </p>
-                            ) : (
+                        <section
+                            role='tabpanel'
+                            id={`class-panel-${tab}`}
+                            aria-labelledby={`class-tab-${tab}`}
+                            className='class-section'
+                        >
+                            {tab === 'students' && (
                                 <>
+                                    <h2>Students</h2>
                                     <p className='class-hint'>
-                                        Removes the class for everyone, along with all of its conversations. This can't be undone.
+                                        Students chat with the tutor in this class. Pick one in the sidebar to read their conversations.
                                     </p>
-                                    <button type='button' className='class-delete' onClick={handleDelete}>Delete class</button>
+                                    <AddMemberForm classId={clsData.class_id} role='student' onAdded={handleChanged} />
+                                    {students.length > 0 ? (
+                                        <Roster
+                                            members={students}
+                                            currUserId={currUserId}
+                                            action={student => (
+                                                <button type='button' className='class-quiet class-danger' onClick={() => handleRemove(student)}>
+                                                    Remove
+                                                </button>
+                                            )}
+                                        />
+                                    ) : (
+                                        <p className='class-empty'>No students yet. Add one by the email they signed up with.</p>
+                                    )}
+                                </>
+                            )}
+
+                            {tab === 'supervisors' && (
+                                <>
+                                    <h2>Supervisors</h2>
+                                    <p className='class-hint'>
+                                        Supervisors manage the class and can read every student's conversations. They must be 18 or older.
+                                    </p>
+                                    <AddMemberForm classId={clsData.class_id} role='supervisor' onAdded={handleChanged} />
+                                    <Roster
+                                        members={supervisors}
+                                        currUserId={currUserId}
+                                        action={member => member.user_id === currUserId && supervisors.length > 1 && (
+                                            <button type='button' className='class-quiet class-danger' onClick={handleLeave}>
+                                                Leave class
+                                            </button>
+                                        )}
+                                    />
+                                </>
+                            )}
+
+                            {tab === 'settings' && (
+                                <>
+                                    <h2>Settings</h2>
+                                    <h3>Delete class</h3>
+                                    {supervisors.length > 1 ? (
+                                        <p className='class-hint'>
+                                            Only a class's sole supervisor can delete it. The other supervisors need to leave first.
+                                        </p>
+                                    ) : (
+                                        <>
+                                            <p className='class-hint'>
+                                                Removes the class for everyone, along with all of its conversations. This can't be undone.
+                                            </p>
+                                            <button type='button' className='class-delete' onClick={handleDelete}>Delete class</button>
+                                        </>
+                                    )}
                                 </>
                             )}
                         </section>

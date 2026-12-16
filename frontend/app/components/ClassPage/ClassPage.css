@@ -49,13 +49,14 @@
     min-width: 0;
 }
 
-.class-header h1 {
+.class-header h2 {
     min-width: 0;
     margin: 0;
     overflow: hidden;
     font-size: 21px;
     font-weight: 600;
     line-height: 1.35;
+    letter-spacing: -0.02em;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -82,9 +83,59 @@
     margin-top: 48px;
 }
 
+/* Tabs: a segmented control, the selected tab an inset rounded rectangle like the sidebar's. */
+.class-tabs {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
+    margin-bottom: 28px;
+    padding: 4px;
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.class-tabs button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 6px 14px;
+    font-size: 15px;
+    color: var(--mute);
+    background: none;
+    border: 0;
+    border-radius: 9px;
+}
+
+.class-tabs button:hover {
+    color: var(--ink);
+    background: none;
+}
+
+.class-tabs button[aria-selected='true'] {
+    color: var(--ink);
+    background: var(--hover);
+}
+
+.class-tab-count {
+    font: 500 12px/1 var(--font-mono);
+    color: var(--mute);
+}
+
+/* The welcome line and tab headings: h2 in the markup, styled like an h1. */
+.class-body > h2,
 .class-section h2 {
-    margin: 0;
-    font-size: 17px;
+    margin: 0.67em 0;
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.class-section h3 {
+    margin: 20px 0 0;
+    font-size: 15px;
     font-weight: 600;
 }
 
