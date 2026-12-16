@@ -2,7 +2,7 @@ import { useState, useContext, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import type { MetaFunction } from 'react-router';
 import { UserContext } from '../lib/UserProvider';
-import { supabase } from '../lib/SupabaseClient';
+import { api } from '../lib/api';
 import SignedOut from '../components/SignedOut';
 import ClassPageSignedIn from '../components/ClassPage/ClassPageSignedIn';
 
@@ -32,32 +32,19 @@ export default function ClassRoute() {
 
 function ClassPage() {
     const [clsData, setClsData] = useState<ClassData | null>(null);
+    const [error, setError] = useState('');
     const { classId } = useParams<{ classId: string }>();
     const userCtx = useContext(UserContext);
     const navigate = useNavigate();
     const user = userCtx?.user;
 
     const getClassData = useCallback(async() => {
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
         try {
-            const response = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/classes/get-class/${classId}`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                }
-            );
-
-            if (response.ok) {
-                const data: ClassData = await response.json();
-                setClsData(data);
-            }
-        } catch (error) {
-            console.error('Failed to fetch class data', error);
+            setClsData(await api<ClassData>(`/classes/get-class/${classId}`));
+            setError('');
+        } catch (e) {
+            console.error('Failed to fetch class data', e);
+            setError("Couldn't load this class. Refresh to try again.");
         }
     }, [classId]);
 
@@ -81,18 +68,17 @@ function ClassPage() {
         return <SignedOut nav={navigate} />;
     }
 
-    const name = user.user_metadata?.full_name || user.email || "User";
-    const isSupervisor = clsData?.supervisors.some(s => s.user_id === user.id) || false;
+    if (!clsData) {
+        return <p className='class-page-message' role={error ? 'alert' : undefined}>{error || 'Loading class...'}</p>;
+    }
 
     return (
-        <div>
-            <ClassPageSignedIn 
-                clsData={clsData} 
-                userName={name} 
-                isSupervisor={isSupervisor} 
-                currUserId={user.id}
-                onRefresh={getClassData}
-            />
-        </div>
+        <ClassPageSignedIn
+            clsData={clsData}
+            loadError={error}
+            isSupervisor={clsData.supervisors.some(s => s.user_id === user.id)}
+            currUserId={user.id}
+            onRefresh={getClassData}
+        />
     );
 }

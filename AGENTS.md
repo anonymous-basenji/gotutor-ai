@@ -194,12 +194,13 @@ frontend/app/
 ├── routes/                  # Thin route modules: home, sign-in, terms, user-dashboard, class.$classId, conversation.$conversationId
 ├── components/              # Feature folders, each with its .tsx and .css (ClassPage, Conversation, SignIn, UserDashboard, ...)
 ├── lib/
+│   ├── api.ts               # api(): backend calls with the Supabase access token
 │   ├── SupabaseClient.ts    # Browser Supabase client (anon key)
 │   ├── UserProvider.tsx     # Auth session plus /auth/me profile context
 │   └── useIdleTimer.ts      # Inactivity sign-out timer
 └── styles/                  # Global CSS
 ```
 
-- Components call the backend with `fetch(`${import.meta.env.VITE_BACKEND_URL}/...`)` and the Supabase access token as a Bearer header. There's no shared API client.
+- Call the backend with `api()` from `lib/api.ts`. It sends the Supabase access token as a Bearer header, returns the parsed JSON, and throws an `Error` whose message can be shown to the user. Older code (chat page, dashboard, sign-in, `UserProvider`) still calls `fetch` directly; move it to `api()` when you touch them.
 - Styling is plain CSS files next to their components, with no CSS framework.
 - Tutor replies are rendered from Markdown with `marked` and sanitized with DOMPurify.

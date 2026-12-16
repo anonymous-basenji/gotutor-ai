@@ -1,422 +1,247 @@
-import { useState, useEffect } from 'react';
-import type { ClassData, ClassMember } from "../../routes/class.$classId";
-import { supabase } from '../../lib/SupabaseClient';
+import { useState } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router';
+import type { ClassData, ClassMember } from '../../routes/class.$classId';
 import type { AppLayoutContext } from '../../routes/app-layout';
-import ConversationCard from './ConversationCard';
-import AddStudentForm from './AddStudentForm';
-import './ClassPage.css'
+import { api } from '../../lib/api';
+import './ClassPage.css';
 
-interface Conversation {
-    conversation_id: number | string;
-    title?: string;
-    student_id: string;
-    class_id: number | string;
-    started_at: string;
-}
+function AddMemberForm({ classId, role, onAdded }: { classId: string; role: 'student' | 'supervisor'; onAdded: () => void }) {
+    const [email, setEmail] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+    const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
-function ClassPageSignedIn({ clsData, userName, isSupervisor, currUserId, onRefresh }: { clsData: ClassData | null, userName: string, isSupervisor: boolean, currUserId?: string, onRefresh?: () => void }) {
-    const [conversations, setConversations] = useState<Conversation[]>([]);
-    const [supervisors, setSupervisors] = useState<ClassMember[]>([]);
-    const [students, setStudents] = useState<ClassMember[]>([]);
-    const [selectedMember, setSelectedMember] = useState<ClassMember | null>(null);
-    const [isEditingClassName, setIsEditingClassName] = useState<boolean>(false);
-    const [newClassName, setNewClassName] = useState<string>('');
-    const navigate = useNavigate();
-    const { refreshSidebar } = useOutletContext<AppLayoutContext>();
-    // The student a supervisor is viewing, kept in the URL so the sidebar shows the same one.
-    const [searchParams, setSearchParams] = useSearchParams();
-    const studentId = searchParams.get('student');
-
-    const fetchConversations = async (signal: AbortSignal, studentId?: string) => {
-        if (!clsData) return;
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-
-        const url = studentId 
-            ? `${import.meta.env.VITE_BACKEND_URL}/conversations?class_id=${clsData.class_id}&student_id=${studentId}`
-            : `${import.meta.env.VITE_BACKEND_URL}/conversations?class_id=${clsData.class_id}`;
-
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSaving(true);
         try {
-            const response = await fetch(url, {
-                method: 'GET',
-                signal,
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            if (response.ok) {
-                const data: Conversation[] = await response.json();
-                const sorted = [...data].sort((a, b) => {
-                    const timeA = a.started_at ? new Date(a.started_at).getTime() : Number(a.conversation_id) || 0;
-                    const timeB = b.started_at ? new Date(b.started_at).getTime() : Number(b.conversation_id) || 0;
-                    return timeB - timeA;
-                });
-                setConversations(sorted);
-            } else {
-                console.error('Failed to fetch conversations:', response.status);
-            }
-        } catch (e) {
-            if (signal.aborted) return;
-            console.error('Error fetching conversations:', e);
-        }
-    };
-
-    useEffect(() => {
-        if (!clsData) return;
-        // Cancels the request when the class or student changes, so old chats can't replace new ones.
-        const controller = new AbortController();
-        setConversations([]);
-        setSupervisors(clsData.supervisors);
-        setStudents(clsData.students);
-
-        if (!isSupervisor) {
-            setSelectedMember(null);
-            fetchConversations(controller.signal);
-        } else {
-            const member = clsData.students.find(s => s.user_id === studentId)
-                ?? clsData.supervisors.find(s => s.user_id === currUserId);
-            if (member) {
-                setSelectedMember(member);
-                fetchConversations(controller.signal, member.user_id);
-            } else {
-                setSelectedMember(null);
-            }
-        }
-
-        return () => controller.abort();
-    }, [clsData, isSupervisor, currUserId, studentId]);
-
-    const handleMemberClick = (member: ClassMember) => {
-        if (!isSupervisor) return;
-        setSearchParams(member.user_id === currUserId ? {} : { student: member.user_id });
-    };
-
-    const handleRemoveClick = async (e: React.MouseEvent, student: ClassMember) => {
-        e.stopPropagation();
-        if (window.confirm(`Are you sure you want to remove ${student.name} from this class?`)) {
-            const { data: { session } } = await supabase.auth.getSession();
-            const token = session?.access_token;
-            try {
-                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/classes/remove-user`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ class_id: clsData?.class_id, user_id: student.user_id, role: 'student' })
-                });
-
-                if (response.ok) {
-                    if (selectedMember?.user_id === student.user_id) {
-                        setSearchParams({});
-                    }
-                    if (onRefresh) onRefresh();
-                } else {
-                    console.error('Failed to remove student');
-                }
-            } catch (err) {
-                console.error('Error removing student:', err);
-            }
-        }
-    };
-
-    const handleLeaveClass = async () => {
-        if (!currUserId || !clsData) return;
-        if (window.confirm("Are you sure you want to leave this class?")) {
-            const { data: { session } } = await supabase.auth.getSession();
-            const token = session?.access_token;
-            try {
-                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/classes/remove-user`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ class_id: clsData.class_id, user_id: currUserId, role: 'supervisor' })
-                });
-
-                if (response.ok) {
-                    refreshSidebar();
-                    navigate('/user-dashboard');
-                } else {
-                    const errData = await response.json().catch(() => null);
-                    alert(errData?.error || 'Failed to leave class');
-                }
-            } catch (err) {
-                console.error('Error leaving class:', err);
-            }
-        }
-    };
-
-    const handleRenameClass = async(newClass: string) => {
-        if(!currUserId || !clsData || !newClass.trim()) return;
-        if(window.confirm(`Are you sure you want to rename this class from ${clsData.name} to "${newClass.trim()}"?`)) {
-            const { data: { session } } = await supabase.auth.getSession();
-            const token = session?.access_token;
-            try {
-                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/classes/rename-class`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ class_id: clsData.class_id, new_name: newClass.trim() })
-                });
-
-                if(response.ok) {
-                    window.alert(`Class successfully renamed to "${newClass.trim()}".`);
-                    setIsEditingClassName(false);
-                    refreshSidebar();
-                    if (onRefresh) onRefresh();
-                } else {
-                    const errData = await response.json().catch(() => null);
-                    window.alert(errData?.error || 'An error occurred trying to rename your class. Are you a supervisor?');
-                }
-            } catch(err) {
-                console.error('Error renaming class:', err);
-            }
-        }
-    };
-
-    const handleDeleteConversation = async (conversationId: number | string) => {
-        if (!window.confirm('Are you sure you want to delete this conversation? This will permanently remove all messages inside it.')) {
-            return;
-        }
-
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-
-        try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/conversations/${conversationId}`, {
-                method: 'DELETE',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            if (response.ok) {
-                setConversations(prev => prev.filter(c => c.conversation_id !== conversationId));
-                refreshSidebar();
-            } else {
-                const errData = await response.json().catch(() => ({}));
-                window.alert(errData.error || 'Failed to delete conversation.');
-            }
-        } catch (e) {
-            console.error('Error deleting conversation:', e);
-            window.alert('An error occurred while deleting the conversation.');
-        }
-    };
-
-    const handleCreateConvo = async () => {
-        if (!clsData) return;
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-
-        try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/conversations`, {
+            await api('/classes/add-user-by-email', {
                 method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ class_id: clsData.class_id })
+                body: JSON.stringify({ class_id: classId, email: email.trim(), role }),
             });
-
-            if (response.ok) {
-                const data = await response.json();
-                if (data && data.conversation_id) {
-                    navigate(`/conversation/${data.conversation_id}`);
-                }
-            } else {
-                console.error('Failed to create conversation:', response.status);
-            }
-        } catch (e) {
-            console.error('Error creating conversation:', e);
+            setMessage({ text: `Added ${email.trim()}.`, isError: false });
+            setEmail('');
+            onAdded();
+        } catch (err) {
+            setMessage({ text: (err as Error).message, isError: true });
+        } finally {
+            setIsSaving(false);
         }
     };
 
-    if (!clsData) {
-        return null;
-    }
-
-    return(
-        <div className='class-page'>
-            <div className='class-page-header'>
-                {!isEditingClassName ? (
-                    <div className='class-title-container'>
-                        <h1>{clsData.name}</h1>
-                        {isSupervisor && (
-                            <button 
-                                className='edit-class-title-btn' 
-                                type='button' 
-                                aria-label='Edit class title'
-                                onClick={() => {
-                                    setNewClassName(clsData.name);
-                                    setIsEditingClassName(true);
-                                }}
-                            >
-                                <img src='/edit-pencil-01-svgrepo-com.svg' alt='Edit class title' />
-                            </button>
-                        )}
-                    </div>
-                ) : (
-                    <form 
-                        className='class-title-container-editing'
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            handleRenameClass(newClassName);
-                        }}
-                    >
-                        <input 
-                            type='text' 
-                            className='new-class-name-input'
-                            value={newClassName}
-                            onChange={(e) => setNewClassName(e.target.value)}
-                            placeholder='Enter new class name...'
-                            autoFocus
-                            required
-                        />
-                        <button type='submit' className='rename-submit-btn' disabled={!newClassName.trim()}>
-                            Enter
-                        </button>
-                        <button 
-                            type='button' 
-                            className='edit-class-title-btn' 
-                            aria-label='Close edit mode'
-                            onClick={() => setIsEditingClassName(false)}
-                        >
-                            <img src='/close-sm-svgrepo-com.svg' alt='Close edit mode' />
-                        </button>
-                    </form>
-                )}
-                <h3>Welcome to your course, {userName}{isSupervisor && " (Supervisor)"}</h3>
-                <button className="class-page-back-btn" onClick={() => navigate('/user-dashboard')} aria-label="Back to Dashboard">
-                    ←<span className="back-btn-text"> Back to Dashboard</span>
+    return (
+        <form className='class-add' onSubmit={handleSubmit}>
+            <label htmlFor={`add-${role}`} className='class-label'>Add a {role} by email</label>
+            <div className='class-add-row'>
+                <input
+                    id={`add-${role}`}
+                    type='email'
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder='name@example.com'
+                    required
+                />
+                <button type='submit' className='class-primary' disabled={isSaving || !email.trim()}>
+                    {isSaving ? 'Adding...' : `Add ${role}`}
                 </button>
             </div>
-            
-            <div className='class-page-layout'>
-                <div className='conversations-container'>
-                    <div className='conversations-container-header'>
-                        {isSupervisor && !selectedMember ? (
-                            <h2>Select a student or supervisor to view their conversations:</h2>
-                        ) : (
-                            <h2>
-                                {isSupervisor && selectedMember 
-                                    ? `Conversations for ${selectedMember.name}${selectedMember.user_id === currUserId ? " (You)" : ""}:` 
-                                    : 'Your conversations:'
-                                }
-                            </h2>
-                        )}
+            {message && (
+                <p className={message.isError ? 'class-error' : 'class-status'} role={message.isError ? 'alert' : 'status'}>
+                    {message.text}
+                </p>
+            )}
+        </form>
+    );
+}
 
-                        <button className='new-convo-button' onClick={() => handleCreateConvo()}>+ New</button>
+function Roster({ members, currUserId, action }: {
+    members: ClassMember[];
+    currUserId: string;
+    action?: (member: ClassMember) => React.ReactNode;
+}) {
+    return (
+        <ul className='class-roster'>
+            {members.map(member => (
+                <li key={member.user_id}>
+                    <div className='class-roster-person'>
+                        <span>{member.name}{member.user_id === currUserId && ' (you)'}</span>
+                        <span className='class-roster-email'>{member.email}</span>
                     </div>
-                    
-                    {conversations.map(cnv => {
-                        const isOwner = cnv.student_id === currUserId;
-                        const targetIsSupervisor = supervisors.some(s => s.user_id === selectedMember?.user_id);
-                        const canDelete = isOwner || (isSupervisor && selectedMember !== null && !targetIsSupervisor);
+                    {action?.(member)}
+                </li>
+            ))}
+        </ul>
+    );
+}
 
-                        return (
-                            <ConversationCard 
-                                key={cnv.conversation_id} 
-                                conversationId={cnv.conversation_id} 
-                                title={cnv.title || "New Conversation"}
-                                canDelete={canDelete}
-                                onDelete={() => handleDeleteConversation(cnv.conversation_id)}
+function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRefresh }: {
+    clsData: ClassData;
+    /** Set when reloading the class failed, so what's shown may be out of date. */
+    loadError: string;
+    isSupervisor: boolean;
+    currUserId: string;
+    onRefresh: () => void;
+}) {
+    const navigate = useNavigate();
+    const { refreshSidebar } = useOutletContext<AppLayoutContext>();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [isRenaming, setIsRenaming] = useState(false);
+    const [newName, setNewName] = useState('');
+    const [error, setError] = useState('');
+
+    const students = [...clsData.students].sort((a, b) => a.name.localeCompare(b.name));
+    const supervisors = [...clsData.supervisors].sort((a, b) => a.name.localeCompare(b.name));
+
+    const handleChanged = () => {
+        onRefresh();
+        refreshSidebar();
+    };
+
+    const handleRename = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            await api('/classes/rename-class', {
+                method: 'POST',
+                body: JSON.stringify({ class_id: clsData.class_id, new_name: newName.trim() }),
+            });
+            setError('');
+            setIsRenaming(false);
+            handleChanged();
+        } catch (err) {
+            setError((err as Error).message);
+        }
+    };
+
+    const handleRemove = async (student: ClassMember) => {
+        if (!window.confirm(`Remove ${student.name} from ${clsData.name}? Their conversations in this class will be deleted too.`)) return;
+        try {
+            await api('/classes/remove-user', {
+                method: 'DELETE',
+                body: JSON.stringify({ class_id: clsData.class_id, user_id: student.user_id }),
+            });
+        } catch (err) {
+            setError((err as Error).message);
+            return;
+        }
+        setError('');
+        // The sidebar was showing this student's conversations, which are gone now.
+        if (searchParams.get('student') === student.user_id) {
+            setSearchParams({});
+        }
+        handleChanged();
+    };
+
+    const handleLeave = async () => {
+        if (!window.confirm(`Leave ${clsData.name}? Your own conversations in this class will be deleted.`)) return;
+        try {
+            await api('/classes/remove-user', {
+                method: 'DELETE',
+                body: JSON.stringify({ class_id: clsData.class_id, user_id: currUserId }),
+            });
+            refreshSidebar();
+            navigate('/user-dashboard');
+        } catch (err) {
+            setError((err as Error).message);
+        }
+    };
+
+    return (
+        <div className='class-page'>
+            <header className='class-header'>
+                <div className='class-header-cell class-header-title'>
+                    <span className='class-label'>Class</span>
+                    {isRenaming ? (
+                        <form className='class-rename' onSubmit={handleRename}>
+                            <input
+                                aria-label='Class name'
+                                value={newName}
+                                onChange={e => setNewName(e.target.value)}
+                                autoFocus
+                                required
                             />
-                        );
-                    })}
-                    
-                    {(!isSupervisor || selectedMember) && conversations.length === 0 && (
-                        <p className='no-conversations-msg'>No conversations started yet.</p>
+                            <button type='submit' className='class-primary' disabled={!newName.trim()}>Save</button>
+                            <button type='button' onClick={() => setIsRenaming(false)}>Cancel</button>
+                        </form>
+                    ) : (
+                        <div className='class-title-row'>
+                            <h1>{clsData.name}</h1>
+                            {isSupervisor && (
+                                <button
+                                    type='button'
+                                    className='class-quiet'
+                                    onClick={() => {
+                                        setNewName(clsData.name);
+                                        setIsRenaming(true);
+                                    }}
+                                >
+                                    Rename
+                                </button>
+                            )}
+                        </div>
                     )}
                 </div>
-                
-                <div className='members-container'>
-                    <div className='members-section'>
-                        <h2>Supervisors</h2>
-                        <div className='members-list'>
-                            {supervisors.map(member => {
-                                const isSelected = selectedMember?.user_id === member.user_id;
-                                const isSelf = member.user_id === currUserId;
-                                const canClick = isSupervisor && isSelf;
-                                return (
-                                    <div 
-                                        key={member.user_id} 
-                                        className={`member-card supervisor-card ${canClick ? 'clickable' : ''} ${isSelected ? 'active-card' : ''}`}
-                                        onClick={() => canClick && handleMemberClick(member)}
-                                    >
-                                        <div className='member-avatar'>
-                                            {member.name.charAt(0).toUpperCase()}
-                                        </div>
-                                        <div className='member-details'>
-                                            <p className='member-name'>
-                                                {member.name}{isSelf && " (You)"}
-                                            </p>
-                                            <p className='member-email'>{member.email}</p>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                            {supervisors.length === 0 && <p className='no-members-msg'>No supervisors assigned.</p>}
-                        </div>
-                        {isSupervisor && (
-                            <>
-                                <AddStudentForm classId={clsData.class_id} role="supervisor" onSuccess={onRefresh} />
-                                <button className="leave-class-btn" onClick={handleLeaveClass}>
-                                    Leave this class
-                                </button>
-                            </>
-                        )}
-                    </div>
-
-                    <div className='members-section'>
-                        <h2>Students</h2>
-                        <div className='members-list'>
-                            {students.map(member => {
-                                const isSelected = selectedMember?.user_id === member.user_id;
-                                return (
-                                    <div 
-                                        key={member.user_id} 
-                                        className={`member-card student-card ${isSupervisor ? 'clickable' : ''} ${isSelected ? 'active-card' : ''}`}
-                                        onClick={() => handleMemberClick(member)}
-                                    >
-                                        <div className='member-avatar'>
-                                            {member.name.charAt(0).toUpperCase()}
-                                        </div>
-                                        <div className='member-details'>
-                                            <p className='member-name'>
-                                                {member.name}{member.user_id === currUserId && " (You)"}
-                                            </p>
-                                            <p className='member-email'>{member.email}</p>
-                                        </div>
-                                        {isSupervisor && (
-                                            <button 
-                                                className='remove-student-btn' 
-                                                onClick={(e) => handleRemoveClick(e, member)}
-                                                title='Remove student'
-                                            >
-                                                ×
-                                            </button>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                            {students.length === 0 && <p className='no-members-msg'>No students in this class.</p>}
-                        </div>
-                        {isSupervisor && (
-                            <AddStudentForm classId={clsData.class_id} role="student" onSuccess={onRefresh} />
-                        )}
-                    </div>
+                <div className='class-header-cell'>
+                    <span className='class-label'>Your role</span>
+                    <b>{isSupervisor ? 'Supervisor' : 'Student'}</b>
                 </div>
+                <div className='class-header-cell'>
+                    <span className='class-label'>Students</span>
+                    <b>{students.length}</b>
+                </div>
+            </header>
+
+            <div className='class-body'>
+                {(error || loadError) && <p className='class-error' role='alert'>{error || loadError}</p>}
+
+                {isSupervisor ? (
+                    <>
+                        <section className='class-section' aria-labelledby='class-students'>
+                            <h2 id='class-students'>Students</h2>
+                            <p className='class-hint'>
+                                Students chat with the tutor in this class. Pick one in the sidebar to read their conversations.
+                            </p>
+                            <AddMemberForm classId={clsData.class_id} role='student' onAdded={handleChanged} />
+                            {students.length > 0 ? (
+                                <Roster
+                                    members={students}
+                                    currUserId={currUserId}
+                                    action={student => (
+                                        <button type='button' className='class-quiet class-danger' onClick={() => handleRemove(student)}>
+                                            Remove
+                                        </button>
+                                    )}
+                                />
+                            ) : (
+                                <p className='class-empty'>No students yet. Add one by the email they signed up with.</p>
+                            )}
+                        </section>
+
+                        <section className='class-section' aria-labelledby='class-supervisors'>
+                            <h2 id='class-supervisors'>Supervisors</h2>
+                            <p className='class-hint'>
+                                Supervisors manage the class and can read every student's conversations. They must be 18 or older.
+                            </p>
+                            <AddMemberForm classId={clsData.class_id} role='supervisor' onAdded={handleChanged} />
+                            <Roster
+                                members={supervisors}
+                                currUserId={currUserId}
+                                action={member => member.user_id === currUserId && supervisors.length > 1 && (
+                                    <button type='button' className='class-quiet class-danger' onClick={handleLeave}>
+                                        Leave class
+                                    </button>
+                                )}
+                            />
+                        </section>
+                    </>
+                ) : (
+                    <section className='class-section' aria-labelledby='class-supervisors'>
+                        <h2 id='class-supervisors'>Supervisors</h2>
+                        <p className='class-hint'>These people can read your conversations in this class.</p>
+                        <Roster members={supervisors} currUserId={currUserId} />
+                    </section>
+                )}
             </div>
         </div>
-    )
+    );
 }
 
 export default ClassPageSignedIn;

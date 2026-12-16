@@ -105,6 +105,39 @@
     background: var(--accent);
 }
 
+.sidebar-more {
+    anchor-name: --sidebar-more;
+    color: var(--rail-mute);
+}
+
+.sidebar-more:has(+ .sidebar-menu [aria-current]) {
+    color: #ffffff;
+    background: var(--rail-selected);
+}
+
+/* The students past the first five, in a menu under the "more" button. */
+.sidebar-menu {
+    position-anchor: --sidebar-more;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    width: anchor-size(width);
+    max-height: 50vh;
+    margin: 4px 0;
+    padding: 4px;
+    overflow-y: auto;
+    color: var(--rail-text);
+    background: var(--rail);
+    border: 1px solid var(--rail-line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+.sidebar-menu:popover-open {
+    display: grid;
+    gap: 2px;
+}
+
 .sidebar-action {
     flex-shrink: 0;
     margin-bottom: 20px;

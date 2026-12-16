@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../lib/SupabaseClient';
-import type { ClassData } from '../../routes/class.$classId';
+import { api } from '../../lib/api';
+import type { ClassData, ClassMember } from '../../routes/class.$classId';
 import './Sidebar.css';
 
 interface ClassItem {
@@ -18,37 +19,27 @@ interface Conversation {
     started_at: string;
 }
 
-interface ConversationList {
+/** The selected class, and the conversations of the person whose list is shown. */
+interface ClassView {
     classId: string;
-    /** Set when a supervisor is viewing one of their students. */
-    studentName: string | null;
+    /** Whose conversations are listed: the user, or a student their supervisor is viewing. */
+    studentId: string;
+    cls: ClassData;
     items: Conversation[];
 }
 
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-    const { data: { session } } = await supabase.auth.getSession();
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}${path}`, {
-        ...init,
-        headers: {
-            'Authorization': `Bearer ${session?.access_token}`,
-            'Content-Type': 'application/json',
-        },
-    });
-    if (!response.ok) {
-        throw new Error(`${path} failed with status ${response.status}`);
-    }
-    return response.json();
-}
+// Students past this many go in the "more" menu.
+const SHOWN_STUDENTS = 5;
 
-async function loadConversations(classId: string, studentId: string, userId: string): Promise<ConversationList> {
-    const isOwn = studentId === userId;
+async function loadClassView(classId: string, studentId: string): Promise<ClassView> {
     const [items, cls] = await Promise.all([
         api<Conversation[]>(`/conversations?class_id=${classId}&student_id=${studentId}`),
-        isOwn ? null : api<ClassData>(`/classes/get-class/${classId}`),
+        api<ClassData>(`/classes/get-class/${classId}`),
     ]);
     return {
         classId,
-        studentName: isOwn ? null : cls?.students.find(s => s.user_id === studentId)?.name ?? 'Student',
+        studentId,
+        cls,
         items: items.sort((a, b) => b.started_at.localeCompare(a.started_at)),
     };
 }
@@ -60,9 +51,10 @@ function Sidebar({ user, version }: { user: User; version: number }) {
     const location = useLocation();
     const navigate = useNavigate();
     const ref = useRef<HTMLElement>(null);
+    const moreRef = useRef<HTMLDivElement>(null);
 
     const [classes, setClasses] = useState<ClassItem[] | null>(null);
-    const [list, setList] = useState<ConversationList | null>(null);
+    const [view, setView] = useState<ClassView | null>(null);
     const [error, setError] = useState('');
     const [isCreating, setIsCreating] = useState(false);
     const [isDark, setIsDark] = useState(() => document.documentElement.dataset.theme === 'dark');
@@ -78,32 +70,42 @@ function Sidebar({ user, version }: { user: User; version: number }) {
         return () => { ignore = true; };
     }, [version]);
 
+    // With no class in the URL (the dashboard), the first class is selected.
+    const defaultClassId = classes?.[0]?.class_id;
+
     useEffect(() => {
-        if (!classId && !conversationId) return;
+        let load: Promise<ClassView>;
+        if (conversationId) {
+            load = api<Conversation>(`/conversations/${conversationId}`)
+                .then(open => loadClassView(open.class_id, open.student_id));
+        } else if (classId) {
+            load = loadClassView(classId, studentId);
+        } else if (defaultClassId) {
+            load = loadClassView(defaultClassId, user.id);
+        } else {
+            return;
+        }
 
         let ignore = false;
-        const load = async () => {
-            if (classId) return loadConversations(classId, studentId, user.id);
-            const open = await api<Conversation>(`/conversations/${conversationId}`);
-            return loadConversations(open.class_id, open.student_id, user.id);
-        };
-        load()
+        load
             .then(data => {
                 if (ignore) return;
-                setList(data);
+                setView(data);
                 setError('');
             })
             .catch(e => {
                 console.error(e);
-                if (!ignore) setError("Couldn't load conversations. Refresh to try again.");
+                if (!ignore) setError("Couldn't load this class. Refresh to try again.");
             });
         return () => { ignore = true; };
-    }, [classId, conversationId, studentId, user.id, version]);
+    }, [classId, conversationId, defaultClassId, studentId, user.id, version]);
 
-    // On phones the sidebar is a popover; close it once the user has gone somewhere.
+    // On phones the sidebar is a popover; close it, and the students menu, once the user has gone somewhere.
     useEffect(() => {
-        if (ref.current?.matches(':popover-open')) {
-            ref.current.hidePopover();
+        for (const popover of [moreRef.current, ref.current]) {
+            if (popover?.matches(':popover-open')) {
+                popover.hidePopover();
+            }
         }
     }, [location]);
 
@@ -135,9 +137,30 @@ function Sidebar({ user, version }: { user: User; version: number }) {
         navigate('/sign-in');
     };
 
-    // Hide the list on the dashboard, and while another class's list is loading.
-    const visibleList = list && (conversationId || list.classId === classId) ? list : null;
-    const currentClassId = classId ?? visibleList?.classId;
+    // Hide the class while another class or student is loading. Moving between conversations in
+    // the same list keeps it up, so the sidebar doesn't blank on every click.
+    const isCurrent = view && (conversationId
+        ? view.items.some(c => c.conversation_id === conversationId)
+        : view.classId === (classId ?? defaultClassId) && view.studentId === (classId ? studentId : user.id));
+    const visibleView = isCurrent ? view : null;
+    const currentClassId = classId ?? (conversationId ? visibleView?.classId : defaultClassId);
+
+    const isSupervisor = visibleView?.cls.supervisors.some(s => s.user_id === user.id) ?? false;
+    const students = [...(visibleView?.cls.students ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+    const viewedStudent = visibleView && visibleView.studentId !== user.id
+        ? students.find(s => s.user_id === visibleView.studentId) ?? { name: 'Student' }
+        : null;
+
+    const studentLink = (student: ClassMember, shown: ClassView) => (
+        <Link
+            key={student.user_id}
+            to={`/class/${shown.classId}?student=${student.user_id}`}
+            className='sidebar-item'
+            aria-current={student.user_id === shown.studentId ? 'true' : undefined}
+        >
+            {student.name}
+        </Link>
+    );
 
     return (
         <aside id='sidebar' className='sidebar' popover='auto' ref={ref}>
@@ -158,26 +181,44 @@ function Sidebar({ user, version }: { user: User; version: number }) {
                 {classes?.length === 0 && <p>No classes yet.</p>}
             </nav>
 
-            {visibleList && (
+            {visibleView && isSupervisor && (
+                <nav className='sidebar-section' aria-labelledby='sidebar-students'>
+                    <h2 id='sidebar-students'>Students</h2>
+                    {students.slice(0, SHOWN_STUDENTS).map(s => studentLink(s, visibleView))}
+                    {students.length > SHOWN_STUDENTS && (
+                        <>
+                            <button type='button' className='sidebar-item sidebar-more' popoverTarget='sidebar-more-students'>
+                                {students.length - SHOWN_STUDENTS} more
+                            </button>
+                            <div id='sidebar-more-students' className='sidebar-menu' popover='auto' ref={moreRef}>
+                                {students.slice(SHOWN_STUDENTS).map(s => studentLink(s, visibleView))}
+                            </div>
+                        </>
+                    )}
+                    {students.length === 0 && <p>No students yet.</p>}
+                </nav>
+            )}
+
+            {visibleView && (
                 <>
                     <nav className='sidebar-section sidebar-conversations' aria-labelledby='sidebar-conversations'>
                         <h2 id='sidebar-conversations'>
-                            {visibleList.studentName ? `${visibleList.studentName}'s conversations` : 'Conversations'}
+                            {viewedStudent ? `${viewedStudent.name}'s conversations` : isSupervisor ? 'Your conversations' : 'Conversations'}
                         </h2>
-                        {visibleList.items.map(c => (
+                        {visibleView.items.map(c => (
                             <NavLink key={c.conversation_id} to={`/conversation/${c.conversation_id}`} className='sidebar-item'>
                                 {c.title || 'New Conversation'}
                             </NavLink>
                         ))}
-                        {visibleList.items.length === 0 && <p>No conversations yet.</p>}
+                        {visibleView.items.length === 0 && <p>No conversations yet.</p>}
                     </nav>
-                    {visibleList.studentName ? (
-                        <Link to={`/class/${visibleList.classId}`} className='sidebar-action'>Back to your conversations</Link>
+                    {viewedStudent ? (
+                        <Link to={`/class/${visibleView.classId}`} className='sidebar-action'>Back to your conversations</Link>
                     ) : (
                         <button
                             type='button'
                             className='sidebar-action'
-                            onClick={() => handleNewConversation(visibleList.classId)}
+                            onClick={() => handleNewConversation(visibleView.classId)}
                             disabled={isCreating}
                         >
                             {isCreating ? 'Starting...' : 'New conversation'}
