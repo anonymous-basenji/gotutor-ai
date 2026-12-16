@@ -84,7 +84,7 @@ All routes require `Authorization: Bearer <Supabase JWT>`.
 | GET    | `/classes/get-class/:id`               | Class detail and roster (members only) |
 | POST   | `/classes/add-user-by-email`           | Supervisor adds a student or supervisor (supervisors must be 18+) |
 | DELETE | `/classes/remove-user`                 | Remove a member; can't remove the last supervisor |
-| DELETE | `/classes/delete-class`                | Supervisor deletes a class and its conversations, messages and memberships |
+| DELETE | `/classes/delete-class`                | The sole supervisor deletes a class and its conversations, messages and memberships (refused while other supervisors remain) |
 | POST   | `/classes/rename-class`                | Supervisor renames a class |
 | GET    | `/conversations?class_id=&student_id=` | List conversations (own, or a student's for a supervisor) |
 | POST   | `/conversations` (also `/create-conversation`) | Create a conversation |

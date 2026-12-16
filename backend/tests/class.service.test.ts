@@ -341,6 +341,15 @@ describe('deleteClass', () => {
         expect(classRepo.deleteById).not.toHaveBeenCalled();
     });
 
+    it('throws ForbiddenError when the class has other supervisors', async () => {
+        membershipRepo.isSupervisor.mockResolvedValue(true);
+        membershipRepo.getSupervisorCount.mockResolvedValue(2);
+
+        await expect(service.deleteClass('s1', 'c1')).rejects.toBeInstanceOf(ForbiddenError);
+        expect(conversationRepo.findByClass).not.toHaveBeenCalled();
+        expect(classRepo.deleteById).not.toHaveBeenCalled();
+    });
+
     it('deletes messages, conversations, memberships and then the class', async () => {
         membershipRepo.isSupervisor.mockResolvedValue(true);
         conversationRepo.findByClass.mockResolvedValue([{ conversation_id: 1 }, { conversation_id: 2 }]);

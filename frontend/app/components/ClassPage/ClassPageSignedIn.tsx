@@ -252,10 +252,18 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
 
                         <section className='class-section' aria-labelledby='class-delete'>
                             <h2 id='class-delete'>Delete class</h2>
-                            <p className='class-hint'>
-                                Removes the class for everyone, along with all of its conversations. This can't be undone.
-                            </p>
-                            <button type='button' className='class-delete' onClick={handleDelete}>Delete class</button>
+                            {supervisors.length > 1 ? (
+                                <p className='class-hint'>
+                                    Only a class's sole supervisor can delete it. The other supervisors need to leave first.
+                                </p>
+                            ) : (
+                                <>
+                                    <p className='class-hint'>
+                                        Removes the class for everyone, along with all of its conversations. This can't be undone.
+                                    </p>
+                                    <button type='button' className='class-delete' onClick={handleDelete}>Delete class</button>
+                                </>
+                            )}
                         </section>
                     </>
                 ) : (

@@ -158,6 +158,12 @@ export class ClassService {
             throw new ForbiddenError('Access denied: Only supervisors can delete a class');
         }
 
+        // A shared class can't be deleted out from under its other supervisors; they have to leave first.
+        const supervisorCount = await this.membershipRepo.getSupervisorCount(classId);
+        if (supervisorCount > 1) {
+            throw new ForbiddenError('Cannot delete class: Other supervisors must leave the class first');
+        }
+
         try {
             const conversations = await this.conversationRepo.findByClass(classId);
             const convIds = conversations?.map(c => c.conversation_id) || [];
