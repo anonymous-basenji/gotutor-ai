@@ -105,6 +105,52 @@
     background: var(--accent);
 }
 
+.sidebar-new-class {
+    color: var(--rail-mute);
+}
+
+.sidebar-class-form {
+    display: grid;
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.sidebar-class-form input {
+    padding: 7px 12px;
+    color: #ffffff;
+    background: var(--rail-selected);
+    border: 1px solid var(--rail-line);
+    border-radius: 10px;
+    outline: 0;
+}
+
+.sidebar-class-form input:focus {
+    border-color: var(--accent);
+}
+
+.sidebar-class-form input::placeholder {
+    color: var(--rail-mute);
+}
+
+.sidebar-class-form div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.sidebar-create {
+    padding: 6px 14px;
+    font-size: 0.94rem;
+    color: #ffffff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+}
+
+.sidebar-create:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
 .sidebar-more {
     anchor-name: --sidebar-more;
     color: var(--rail-mute);

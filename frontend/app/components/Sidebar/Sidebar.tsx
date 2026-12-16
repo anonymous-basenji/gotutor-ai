@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../lib/SupabaseClient';
 import { api } from '../../lib/api';
+import { UserContext } from '../../lib/UserProvider';
 import type { ClassData, ClassMember } from '../../routes/class.$classId';
 import './Sidebar.css';
 
@@ -52,11 +53,14 @@ function Sidebar({ user, version }: { user: User; version: number }) {
     const navigate = useNavigate();
     const ref = useRef<HTMLElement>(null);
     const moreRef = useRef<HTMLDivElement>(null);
+    const isAdult = useContext(UserContext)?.isAdult;
 
     const [classes, setClasses] = useState<ClassItem[] | null>(null);
     const [view, setView] = useState<ClassView | null>(null);
     const [error, setError] = useState('');
     const [isCreating, setIsCreating] = useState(false);
+    // null while the new class form is closed.
+    const [newClassName, setNewClassName] = useState<string | null>(null);
     const [isDark, setIsDark] = useState(() => document.documentElement.dataset.theme === 'dark');
 
     useEffect(() => {
@@ -125,6 +129,35 @@ function Sidebar({ user, version }: { user: User; version: number }) {
         }
     };
 
+    const handleNewClass = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsCreating(true);
+        let createdId: string | null = null;
+        try {
+            const [created] = await api<ClassItem[]>('/classes/create-class', {
+                method: 'POST',
+                body: JSON.stringify({ name: newClassName?.trim() }),
+            });
+            createdId = created.class_id;
+            setClasses(await api<ClassItem[]>('/classes/get-classes'));
+            setError('');
+            navigate(`/class/${createdId}`);
+        } catch (e) {
+            console.error(e);
+            // The class was made but the list didn't reload. Delete it, so trying again can't make a duplicate.
+            if (createdId) {
+                await api('/classes/delete-class', {
+                    method: 'DELETE',
+                    body: JSON.stringify({ class_id: createdId }),
+                }).catch(console.error);
+            }
+            setError((e as Error).message);
+        } finally {
+            setNewClassName(null);
+            setIsCreating(false);
+        }
+    };
+
     const handleToggleTheme = () => {
         const theme = isDark ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
@@ -179,6 +212,28 @@ function Sidebar({ user, version }: { user: User; version: number }) {
                     </Link>
                 ))}
                 {classes?.length === 0 && <p>No classes yet.</p>}
+                {isAdult && (newClassName === null ? (
+                    <button type='button' className='sidebar-item sidebar-new-class' onClick={() => setNewClassName('')}>
+                        New class
+                    </button>
+                ) : (
+                    <form className='sidebar-class-form' onSubmit={handleNewClass}>
+                        <input
+                            aria-label='Class name'
+                            placeholder='Class name'
+                            value={newClassName}
+                            onChange={e => setNewClassName(e.target.value)}
+                            autoFocus
+                            required
+                        />
+                        <div>
+                            <button type='button' className='sidebar-item' onClick={() => setNewClassName(null)}>Cancel</button>
+                            <button type='submit' className='sidebar-create' disabled={isCreating || !newClassName.trim()}>
+                                {isCreating ? 'Creating...' : 'Create'}
+                            </button>
+                        </div>
+                    </form>
+                ))}
             </nav>
 
             {visibleView && isSupervisor && (

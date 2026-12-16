@@ -1,133 +1,52 @@
-import { useState, useContext, useEffect } from 'react';
-import { useOutletContext } from 'react-router';
+import { useContext, useEffect, useState } from 'react';
+import { Navigate } from 'react-router';
 import { type User } from '@supabase/supabase-js';
-import { supabase } from '../../lib/SupabaseClient';
+import { api } from '../../lib/api';
 import { UserContext } from '../../lib/UserProvider';
-import ClassCard from './ClassCard';
-import type { AppLayoutContext } from '../../routes/app-layout';
-import CreateClassCard from './CreateClassCard';
 import './UserDashboard.css';
 
-interface ClassVisual {
-    name: string;
+interface ClassItem {
     class_id: string;
-    supervisor: string;
-    role: string;
 }
 
+/** Opens the user's first class, the same one the sidebar selects. With no classes, explains how to get one. */
 function UserDashboardSignedIn({ user }: { user: User }) {
-    const [classes, setClasses] = useState<ClassVisual[]>([]);
-    const userCtx = useContext(UserContext);
-    const { refreshSidebar } = useOutletContext<AppLayoutContext>();
-    const name = user.user_metadata?.full_name || user.email || "User";
-
-    const handleCreateClass = async (className: string) => {
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-
-        let response: Response | null = null;
-        try {
-            response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/classes/create-class`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ name: className })
-            });
-        } catch(e) {
-            console.error("Error creating new class:", e);
-            return;
-        }
-
-        if(!response) {
-            return;
-        }
-
-        if (response.ok) {
-            await fetchClasses();
-            refreshSidebar();
-        }        
-    };
-
-    const fetchClasses = async() => {
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-
-        try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/classes/get-classes`, {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            if (!response.ok) {
-                console.error("Failed to fetch classes:", response.status);
-                return;
-            }
-
-            const data = await response.json();
-            const mapped: ClassVisual[] = data.map((row: any) => ({
-                class_id: row.class_id,
-                name: row.name,
-                supervisor: row.supervisor,
-                role: row.role
-            }));
-            setClasses(mapped);
-        } catch(e) {
-            console.error("Error fetching classes:", e);
-        }
-    };
-
-    const checkName = async () => {
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-        if (!token) return;
-
-        try {
-            await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/check-name`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                }
-            });
-        } catch (e) {
-            console.error("Error checking user name:", e);
-        }
-    };
+    const isAdult = useContext(UserContext)?.isAdult;
+    const [classes, setClasses] = useState<ClassItem[] | null>(null);
+    const [error, setError] = useState('');
 
     useEffect(() => {
-        checkName();
-        fetchClasses();
+        let ignore = false;
+        api('/auth/check-name', { method: 'POST' }).catch(e => console.error('Error checking user name:', e));
+        api<ClassItem[]>('/classes/get-classes')
+            .then(data => { if (!ignore) setClasses(data); })
+            .catch(e => {
+                console.error(e);
+                if (!ignore) setError("Couldn't load your classes. Refresh to try again.");
+            });
+        return () => { ignore = true; };
     }, []);
 
+    if (classes?.[0]) {
+        return <Navigate to={`/class/${classes[0].class_id}`} replace />;
+    }
+
+    if (!classes) {
+        return <p className='dashboard-message' role={error ? 'alert' : undefined}>{error || 'Loading your classes...'}</p>;
+    }
+
     return (
-        <div className='user-dashboard'>
-            <h1>Welcome, {name}</h1>
-            <h2>Your classes:</h2>
-            <div className='classes-display-container'>
-                {classes.map(cls => (
-                    <ClassCard 
-                        key={cls.class_id} 
-                        classId={cls.class_id} 
-                        classTitle={cls.name} 
-                        supervisorName={cls.supervisor}
-                        isSupervisor={cls.role === 'supervisor'}
-                        onDeleteRefresh={() => {
-                            fetchClasses();
-                            refreshSidebar();
-                        }}
-                    />
-                ))}
-                {userCtx?.isAdult && (
-                    <CreateClassCard onCreate={handleCreateClass} />
-                )}
-            </div>
+        <div className='dashboard-empty'>
+            <h1>You're not in a class yet</h1>
+            <p>
+                Ask your teacher or parent to add you to their class using your email,{' '}
+                <b>{user.email}</b>. Your classes will show up in the sidebar.
+            </p>
+            {isAdult && (
+                <p>Teaching or supervising someone? Create a class with <b>New class</b> in the sidebar.</p>
+            )}
         </div>
-    ); 
+    );
 }
 
 export default UserDashboardSignedIn;

@@ -237,3 +237,8 @@
         padding: 28px 20px 48px;
     }
 }
+
+.class-delete {
+    color: var(--danger-text);
+    border-color: var(--line);
+}

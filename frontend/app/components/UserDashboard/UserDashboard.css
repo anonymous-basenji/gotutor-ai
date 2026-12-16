@@ -1,41 +1,29 @@
-.user-dashboard {
-    position: relative;
-    display: flow-root;
-    background: var(--bg);
-    min-height: 100%;
-}
-
-.user-dashboard h1 {
-    color: var(--ink);
+.dashboard-message {
+    margin: 12vh auto 0;
+    color: var(--mute);
     text-align: center;
-    margin-top: 3.5rem;
-    margin-bottom: 0.5rem;
 }
 
-.user-dashboard h2 {
+.dashboard-empty {
+    max-width: 52ch;
+    margin: 14vh auto 0;
+    padding: 0 24px;
+    text-align: left;
+}
+
+.dashboard-empty h1 {
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.dashboard-empty p {
+    margin: 0 0 12px;
+    color: var(--mute);
+}
+
+.dashboard-empty b {
+    font-weight: 500;
     color: var(--ink);
-    text-align: center;
-    margin-bottom: 1.5rem;
-}
-
-.classes-display-container {
-    background: var(--card);
-    margin: 0 auto;
-    border-radius: 10px;
-    padding: 10px;
-    position: relative;
-    width: 60vw;
-    min-height: 70vh;
-}
-
-@media (max-width: 768px) {
-    .user-dashboard h1 {
-        margin-top: 3.8rem;
-        padding: 0 1rem;
-        font-size: 1.8rem;
-    }
-
-    .classes-display-container {
-        width: 90vw;
-    }
+    overflow-wrap: anywhere;
 }

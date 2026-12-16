@@ -148,6 +148,20 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
         }
     };
 
+    const handleDelete = async () => {
+        if (!window.confirm(`Delete ${clsData.name}? Every conversation and message in it will be permanently deleted for all members.`)) return;
+        try {
+            await api('/classes/delete-class', {
+                method: 'DELETE',
+                body: JSON.stringify({ class_id: clsData.class_id }),
+            });
+            refreshSidebar();
+            navigate('/user-dashboard');
+        } catch (err) {
+            setError((err as Error).message);
+        }
+    };
+
     return (
         <div className='class-page'>
             <header className='class-header'>
@@ -234,6 +248,14 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
                                     </button>
                                 )}
                             />
+                        </section>
+
+                        <section className='class-section' aria-labelledby='class-delete'>
+                            <h2 id='class-delete'>Delete class</h2>
+                            <p className='class-hint'>
+                                Removes the class for everyone, along with all of its conversations. This can't be undone.
+                            </p>
+                            <button type='button' className='class-delete' onClick={handleDelete}>Delete class</button>
                         </section>
                     </>
                 ) : (
