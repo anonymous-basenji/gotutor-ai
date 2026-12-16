@@ -88,8 +88,11 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
     const [newName, setNewName] = useState('');
     const [error, setError] = useState('');
 
-    const students = [...clsData.students].sort((a, b) => a.name.localeCompare(b.name));
-    const supervisors = [...clsData.supervisors].sort((a, b) => a.name.localeCompare(b.name));
+    // You first, then everyone else by name.
+    const byYouThenName = (a: ClassMember, b: ClassMember) =>
+        Number(b.user_id === currUserId) - Number(a.user_id === currUserId) || a.name.localeCompare(b.name);
+    const students = [...clsData.students].sort(byYouThenName);
+    const supervisors = [...clsData.supervisors].sort(byYouThenName);
 
     const handleChanged = () => {
         onRefresh();
