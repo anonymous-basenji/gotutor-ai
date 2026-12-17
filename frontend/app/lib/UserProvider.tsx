@@ -23,7 +23,7 @@ function UserProvider({ children }: { children: React.ReactNode }) {
 
     const handleSignOut = useCallback(async () => {
         await supabase.auth.signOut();
-        navigate('/sign-in');
+        navigate('/');
     }, [navigate]);
 
     const { isWarningVisible, secondsRemaining, resetTimer } = useIdleTimer({

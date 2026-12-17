@@ -1,0 +1,260 @@
+.home {
+    min-height: 100%;
+    text-align: left;
+}
+
+.home-label {
+    display: block;
+    font: 500 12px/1.4 var(--font-mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+
+/* Top bar */
+.home-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 36px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+}
+
+.home-logo {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.home-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.home-switch {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.home-switch button {
+    padding: 5px 12px;
+    font-size: 14px;
+    color: var(--mute);
+    background: none;
+    border: 0;
+    border-radius: 9px;
+}
+
+.home-switch button[aria-pressed='true'] {
+    color: var(--ink);
+    background: var(--hover);
+}
+
+.home-ghost {
+    padding: 7px 14px;
+    font-size: 14px;
+    background: none;
+}
+
+/* Buttons */
+.home-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--accent);
+    border: 0;
+}
+
+.home-primary:hover {
+    background: var(--accent-hover);
+}
+
+.home-google {
+    width: 18px;
+    height: 18px;
+    padding: 2px;
+    background: #ffffff;
+    border-radius: 50%;
+}
+
+.home-secondary {
+    padding: 11px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    background: none;
+    border-color: var(--edge);
+}
+
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Hero */
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: center;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 88px 36px 64px;
+}
+
+.home-hero h1 {
+    margin: 14px 0 20px;
+    font-size: 46px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+}
+
+.home-hero h1 span {
+    display: block;
+    color: var(--accent-text);
+}
+
+.home-lead {
+    max-width: 46ch;
+    margin: 0 0 32px;
+    font-size: 18px;
+    color: var(--mute);
+}
+
+.home-fine {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--mute);
+}
+
+/* Sample conversation */
+.home-sheet {
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+
+.home-sheet-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--line);
+}
+
+.home-sheet-header > div {
+    padding: 12px 20px;
+}
+
+.home-sheet-header > div + div {
+    border-left: 1px solid var(--line);
+}
+
+.home-sheet-header b {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.home-sheet-body {
+    padding: 22px 20px 8px;
+    font-size: 15px;
+}
+
+.home-you {
+    width: fit-content;
+    max-width: 82%;
+    margin: 0 0 18px auto;
+    padding: 8px 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.home-tutor {
+    max-width: 52ch;
+    margin: 0 0 18px;
+}
+
+.home-tutor b {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* How it works */
+.home-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 36px 96px;
+}
+
+.home-steps > div {
+    padding: 28px 28px 0 0;
+    border-top: 1px solid var(--line);
+}
+
+.home-steps > div + div {
+    padding-left: 28px;
+    border-left: 1px solid var(--line);
+}
+
+.home-steps h2 {
+    margin: 8px 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.home-steps p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--mute);
+}
+
+@media (max-width: 860px) {
+    .home-top {
+        padding: 14px 20px;
+    }
+
+    .home-hero {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 48px 20px;
+    }
+
+    .home-hero h1 {
+        font-size: 36px;
+    }
+
+    .home-steps {
+        grid-template-columns: 1fr;
+        padding: 0 20px 64px;
+    }
+
+    .home-steps > div,
+    .home-steps > div + div {
+        padding: 24px 0;
+        border-left: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    .home-top {
+        flex-wrap: wrap;
+    }
+
+    .home-ghost {
+        display: none;
+    }
+}

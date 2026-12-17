@@ -1,33 +1,185 @@
-.sign-in-screen {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    overflow-x: hidden;
+.sign-in {
+    min-height: 100%;
+    text-align: left;
+}
+
+.sign-in-top {
+    padding: 18px 36px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+}
+
+.sign-in-logo {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.sign-in-main {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 72px 24px;
+}
+
+.sign-in-status {
     margin: 0;
+    text-align: center;
+    color: var(--mute);
+}
+
+.sign-in-status p {
+    margin: 0 0 16px;
+    color: var(--ink);
+}
+
+.sign-in-card {
+    padding: 32px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+
+.sign-in-label {
+    display: block;
+    font: 500 12px/1.4 var(--font-mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+
+.sign-in-card h1 {
+    margin: 10px 0 6px;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.sign-in-intro {
+    margin: 0 0 24px;
+    color: var(--mute);
+}
+
+.sign-in-field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.sign-in-date {
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+}
+
+.sign-in-date:focus {
+    outline: 0;
+    border-color: var(--accent);
+}
+
+.sign-in-hint {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--mute);
+}
+
+.sign-in-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 22px 0 26px;
+    font-size: 15px;
+}
+
+.sign-in-check input {
+    margin-top: 5px;
+}
+
+.sign-in-primary {
+    width: 100%;
+    padding: 11px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--accent);
+    border: 0;
+}
+
+.sign-in-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.sign-in-account {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--mute);
+}
+
+.sign-in-account button {
     padding: 0;
-    background: var(--bg);
-    justify-content: center;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--mute);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    background: none;
+    border: 0;
+}
+
+.sign-in-account button:hover {
+    color: var(--ink);
+    background: none;
+}
+
+.sign-in-error {
+    margin: 0 0 22px;
+    padding: 2px 0 2px 14px;
+    color: var(--ink);
+    border-left: 2px solid var(--danger-text);
+}
+
+.sign-in-error .sign-in-label {
+    color: var(--danger-text);
+}
+
+.sign-in-error p {
+    margin: 0;
+}
+
+.sign-in-back {
+    display: block;
+    padding: 11px 20px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.sign-in-back:hover {
+    background: var(--hover);
+}
+
+@media (max-width: 560px) {
+    .sign-in-top {
+        padding: 14px 20px;
+    }
+
+    .sign-in-main {
+        padding: 32px 16px;
+    }
 
     .sign-in-card {
-        background: var(--card);
-        padding: 20px;
-        margin: 0px auto;
-        border-radius: 30px;
-    }
-
-    .sign-in-h1 {
-        opacity: 90%;
-    }
-
-    .student-btn {
-        background: var(--accent);
-        color: #ffffff;
-    }
-    
-
-    @media (max-width: 768px) {
-        .sign-in-card {
-            margin: 10px;
-        }
+        padding: 24px;
     }
 }

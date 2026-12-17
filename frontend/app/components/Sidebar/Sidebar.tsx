@@ -184,7 +184,7 @@ function Sidebar({ user, version }: { user: User; version: number }) {
 
     const handleSignOut = async () => {
         await supabase.auth.signOut();
-        navigate('/sign-in');
+        navigate('/');
     };
 
     // Hide the class while another class or student is loading. Moving between conversations in
