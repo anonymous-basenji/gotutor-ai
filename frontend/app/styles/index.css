@@ -25,7 +25,7 @@
   --focus: #8b6cf5;
   --radius: 12px;
   --font: 'Geist', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   color-scheme: light;
 }
