@@ -205,7 +205,7 @@ function ClassPageSignedIn({ clsData, loadError, isSupervisor, currUserId, onRef
                         </form>
                     ) : (
                         <div className='class-title-row'>
-                            <h2>{clsData.name}</h2>
+                            <h1>{clsData.name}</h1>
                             {isSupervisor && (
                                 <button
                                     type='button'

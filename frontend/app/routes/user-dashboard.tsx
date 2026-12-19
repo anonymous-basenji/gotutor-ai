@@ -1,5 +1,4 @@
 import { useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { MetaFunction } from 'react-router';
 import { UserContext } from '../lib/UserProvider';
 import { supabase } from '../lib/SupabaseClient';
@@ -9,12 +8,11 @@ import '../components/UserDashboard/UserDashboard.css';
 
 export const meta: MetaFunction = () => [
   { title: "Dashboard — GoTutor.ai" },
-  { name: "description", content: "Manage your GoTutor.ai classes and students from your personal dashboard." },
+  { name: "description", content: "Open your GoTutor.ai classes." },
 ];
 
 export default function UserDashboard() {
     const userCtx = useContext(UserContext);
-    const navigate = useNavigate();
 
     const [hasProfile, setHasProfile] = useState<boolean | null>(null);
 
@@ -40,7 +38,7 @@ export default function UserDashboard() {
     }, [userCtx?.user, userCtx?.loading]);
 
     if (userCtx?.loading || (userCtx?.user && hasProfile === null)) {
-        return <div className="loading-screen">Loading dashboard...</div>;
+        return <p className='page-message'>Loading dashboard...</p>;
     }
 
     return(
@@ -48,7 +46,7 @@ export default function UserDashboard() {
             {userCtx?.user ? (
                 <UserDashboardSignedIn user={userCtx.user}/>
             ) : 
-                <SignedOut nav={navigate}/>
+                <SignedOut />
             }
         </div>
     ); 

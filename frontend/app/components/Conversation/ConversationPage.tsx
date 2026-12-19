@@ -462,6 +462,8 @@ function ConversationPage({ conversationId }: ConversationPageProps) {
                                 />
                                 <input
                                     type='file'
+                                    // The tutor can read PDFs and plain text, nothing else.
+                                    accept='.pdf,.txt,.md,application/pdf,text/plain'
                                     ref={fileInputRef}
                                     hidden
                                     onChange={handleFileSelect}

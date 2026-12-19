@@ -1,5 +1,5 @@
 import { useState, useContext, useEffect, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import type { MetaFunction } from 'react-router';
 import { UserContext } from '../lib/UserProvider';
 import { api } from '../lib/api';
@@ -21,7 +21,7 @@ export interface ClassData {
 
 export const meta: MetaFunction = () => [
   { title: "Class — GoTutor.ai" },
-  { name: "description", content: "View your GoTutor.ai class details, members, and conversations." },
+  { name: "description", content: "Manage a GoTutor.ai class: its students, supervisors and settings." },
 ];
 
 // The key gives each class a fresh page, so a slow response for one class can't show up on another.
@@ -35,7 +35,6 @@ function ClassPage() {
     const [error, setError] = useState('');
     const { classId } = useParams<{ classId: string }>();
     const userCtx = useContext(UserContext);
-    const navigate = useNavigate();
     const user = userCtx?.user;
 
     const getClassData = useCallback(async() => {
@@ -61,15 +60,15 @@ function ClassPage() {
     }, [clsData]);
 
     if (userCtx?.loading) {
-        return <div className="loading-screen">Loading class...</div>;
+        return <p className='page-message'>Loading class...</p>;
     }
 
     if (!user) {
-        return <SignedOut nav={navigate} />;
+        return <SignedOut />;
     }
 
     if (!clsData) {
-        return <p className='class-page-message' role={error ? 'alert' : undefined}>{error || 'Loading class...'}</p>;
+        return <p className='page-message' role={error ? 'alert' : undefined}>{error || 'Loading class...'}</p>;
     }
 
     return (

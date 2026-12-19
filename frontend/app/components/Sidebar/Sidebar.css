@@ -27,7 +27,6 @@
     padding: 20px 12px 14px;
     border: 0;
     overflow-y: auto;
-    text-align: left;
     color: var(--rail-text);
     background: var(--rail);
     scrollbar-color: var(--rail-line) transparent;

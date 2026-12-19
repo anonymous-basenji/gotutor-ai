@@ -1,11 +1,11 @@
-import type { NavigateFunction } from "react-router";
+import { Link } from "react-router";
 
-function SignedOut({ nav }: { nav: NavigateFunction }) {
-    return(
-        <div>
-            <p>Whoops! It appears that you are signed out. Please go back to the <a onClick={() => nav('/')}>home page</a> and sign in with a valid account.</p>
-        </div>
-    )
+function SignedOut() {
+    return (
+        <p className='page-message'>
+            You're signed out. <Link to='/'>Go to the home page</Link> to sign in again.
+        </p>
+    );
 }
 
 export default SignedOut;

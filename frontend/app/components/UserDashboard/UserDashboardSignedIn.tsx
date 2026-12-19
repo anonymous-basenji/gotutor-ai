@@ -32,7 +32,7 @@ function UserDashboardSignedIn({ user }: { user: User }) {
     }
 
     if (!classes) {
-        return <p className='dashboard-message' role={error ? 'alert' : undefined}>{error || 'Loading your classes...'}</p>;
+        return <p className='page-message' role={error ? 'alert' : undefined}>{error || 'Loading your classes...'}</p>;
     }
 
     return (

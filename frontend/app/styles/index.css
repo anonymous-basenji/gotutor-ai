@@ -79,6 +79,14 @@ body {
 
 #root {
   height: 100%;
+}
+
+/* A short status line in place of a page: loading, load errors, signed out. */
+.page-message {
+  max-width: 52ch;
+  margin: 12vh auto 0;
+  padding: 0 24px;
+  color: var(--mute);
   text-align: center;
 }
 

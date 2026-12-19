@@ -1,6 +1,5 @@
 .home {
     min-height: 100%;
-    text-align: left;
 }
 
 .home-label {
@@ -17,7 +16,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 18px 36px;
+    padding: 13px 36px;
     background: var(--card);
     border-bottom: 1px solid var(--line);
 }

@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import type { MetaFunction } from 'react-router';
 import { UserContext } from '../lib/UserProvider';
 import SignedOut from '../components/SignedOut';
@@ -7,25 +7,24 @@ import ConversationPage from '../components/Conversation/ConversationPage';
 
 export const meta: MetaFunction = () => [
   { title: "Conversation — GoTutor.ai" },
-  { name: "description", content: "Chat with GoTutor.ai assistant." },
+  { name: "description", content: "Work through your homework with your GoTutor.ai tutor." },
 ];
 
 export default function ConversationRoute() {
     const { conversationId } = useParams<{ conversationId: string }>();
     const userCtx = useContext(UserContext);
-    const navigate = useNavigate();
     const user = userCtx?.user;
 
     if (userCtx?.loading) {
-        return <div className="loading-screen">Loading conversation...</div>;
+        return <p className='page-message'>Loading conversation...</p>;
     }
 
     if (!user) {
-        return <SignedOut nav={navigate} />;
+        return <SignedOut />;
     }
 
     if (!conversationId) {
-        return <div>Invalid conversation ID</div>;
+        return <p className='page-message'>This conversation doesn't exist.</p>;
     }
 
     return (

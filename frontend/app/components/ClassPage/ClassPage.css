@@ -1,12 +1,5 @@
 .class-page {
     min-height: 100%;
-    text-align: left;
-}
-
-.class-page-message {
-    margin: 12vh auto 0;
-    color: var(--mute);
-    text-align: center;
 }
 
 .class-label {
@@ -49,7 +42,7 @@
     min-width: 0;
 }
 
-.class-header h2 {
+.class-header h1 {
     min-width: 0;
     margin: 0;
     overflow: hidden;
@@ -124,12 +117,19 @@
     color: var(--mute);
 }
 
-/* The welcome line and tab headings: h2 in the markup, styled like an h1. */
-.class-body > h2,
-.class-section h2 {
-    margin: 0.67em 0;
+/* The welcome line is the page's display line; section headings sit a step below it. */
+.class-body > h2 {
+    margin: 20px 0 24px;
     font-size: 2rem;
     line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.class-section h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
     letter-spacing: -0.02em;
 }
 
@@ -204,6 +204,11 @@
 
 .class-danger {
     color: var(--danger-text);
+}
+
+.class-delete {
+    color: var(--danger-text);
+    border-color: var(--line);
 }
 
 .class-status,
@@ -287,9 +292,4 @@
     .class-body {
         padding: 28px 20px 48px;
     }
-}
-
-.class-delete {
-    color: var(--danger-text);
-    border-color: var(--line);
 }

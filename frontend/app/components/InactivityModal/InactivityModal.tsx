@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import './InactivityModal.css';
 
 interface InactivityModalProps {
@@ -13,33 +14,43 @@ export function InactivityModal({
   onStaySignedIn,
   onSignOut,
 }: InactivityModalProps) {
-  if (!isOpen) return null;
+  const ref = useRef<HTMLDialogElement>(null);
+
+  // showModal() traps focus and puts the page behind a backdrop.
+  useEffect(() => {
+    const dialog = ref.current;
+    if (isOpen && !dialog?.open) dialog?.showModal();
+    if (!isOpen && dialog?.open) dialog.close();
+  }, [isOpen]);
 
   const minutes = Math.floor(secondsRemaining / 60);
   const seconds = secondsRemaining % 60;
   const formattedTime = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 
   return (
-    <div className="inactivity-modal-overlay">
-      <div className="inactivity-modal-card">
-        <div className="inactivity-modal-icon">⏰</div>
-        <h2>Are you still there?</h2>
-        <p>You have been inactive for a while. For your security, you will be automatically signed out in:</p>
-        
-        <div className="inactivity-timer-display">
-          {formattedTime}
-        </div>
-
-        <div className="inactivity-modal-actions">
-          <button className="inactivity-btn-primary" onClick={onStaySignedIn}>
-            Stay Signed In
-          </button>
-          <button className="inactivity-btn-secondary" onClick={onSignOut}>
-            Sign Out Now
-          </button>
-        </div>
+    <dialog
+      ref={ref}
+      className="inactivity-modal"
+      aria-labelledby="inactivity-title"
+      aria-describedby="inactivity-text"
+      // Escape counts as staying signed in, so the dialog never closes with the timer still running.
+      onCancel={(e) => {
+        e.preventDefault();
+        onStaySignedIn();
+      }}
+    >
+      <h2 id="inactivity-title">Are you still there?</h2>
+      <p id="inactivity-text">
+        You've been inactive for a while. For your security, you'll be signed out in{' '}
+        <b className="inactivity-time">{formattedTime}</b>.
+      </p>
+      <div className="inactivity-actions">
+        <button type="button" onClick={onSignOut}>Sign out now</button>
+        <button type="button" className="inactivity-stay" onClick={onStaySignedIn} autoFocus>
+          Stay signed in
+        </button>
       </div>
-    </div>
+    </dialog>
   );
 }
 
