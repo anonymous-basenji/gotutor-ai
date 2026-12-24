@@ -34,3 +34,7 @@ build
 .agents
 # Impeccable design skill local data
 .impeccable
+
+# Supabase CLI local state
+supabase/.temp
+supabase/.branches
