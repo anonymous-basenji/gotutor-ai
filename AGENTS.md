@@ -18,6 +18,7 @@ gotutor-ai/
 ├── package.json            # Root: `npm run dev` starts backend and frontend together (concurrently)
 ├── .env                    # Shared env file for both apps (never read or print it)
 ├── backend/                # Express API on port 3000
+├── supabase/migrations/    # SQL that creates the database schema and storage bucket
 └── frontend/               # React Router app on port 5173
 ```
 
@@ -118,7 +119,7 @@ Note: `backend/README.md` calls the service key `VITE_SUPABASE_SERVICE_ROLE_KEY`
 
 ## Database schema
 
-Supabase Postgres, `public` schema. There are no migrations or generated types in the repo, so the Supabase dashboard is the source of truth. Table names are PascalCase and need quoting in raw SQL (`"User"`, `"Class"`, ...).
+Supabase Postgres, `public` schema. `supabase/migrations/` creates this schema in a new project (run the files in order in the SQL Editor, or use `supabase db push`). It was written from this document, not dumped from the live database, so the dashboard is still the source of truth for the live project. Schema changes go in a new migration file. Table names are PascalCase and need quoting in raw SQL (`"User"`, `"Class"`, ...).
 
 Every id is a `uuid`. `interfaces/models.ts` types `conversation_id` as a number and gives `Message` an `id`; both are wrong. Treat ids as strings.
 
